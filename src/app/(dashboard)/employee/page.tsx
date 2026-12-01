@@ -20,6 +20,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -36,6 +43,22 @@ type Employee = {
   joinDate: string;
   initials: string;
   nik?: string;
+  citizenship?: string;
+  identityType?: string;
+  passportNumber?: string;
+  maritalStatus?: string;
+  religion?: string;
+  personalEmail?: string;
+  companyEmail?: string;
+  country?: string;
+  province?: string;
+  city?: string;
+  district?: string;
+  village?: string;
+  rtRw?: string;
+  postalCode?: string;
+  ktpDocument?: string;
+  profilePhoto?: string;
   email?: string;
   whatsapp?: string;
   phone?: string;
@@ -54,6 +77,21 @@ const roleStyles: Record<string, string> = {
   Manager: "bg-amber-100 text-amber-700 border-amber-200",
   "Super Admin": "bg-indigo-100 text-indigo-700 border-indigo-200",
 };
+
+async function uploadEmployeeFile(file: File | null, endpoint: string) {
+  if (!file || file.size === 0) return null;
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch(endpoint, { method: "POST", body });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error ?? "Upload file gagal.");
+  return String(result.secureUrl ?? "");
+}
+
+function formValue(formData: FormData, name: string) {
+  const value = String(formData.get(name) ?? "").trim();
+  return value || null;
+}
 
 function sortEmployeesByCode(rows: Employee[]) {
   return [...rows].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
@@ -156,6 +194,22 @@ export default function EmployeePage() {
             .slice(0, 2)
             .toUpperCase(),
           nik: row.nik,
+          citizenship: row.kewarganegaraan,
+          identityType: row.jenis_identitas,
+          passportNumber: row.nomor_paspor,
+          maritalStatus: row.status_pernikahan,
+          religion: row.agama,
+          personalEmail: row.email_pribadi,
+          companyEmail: row.email_perusahaan,
+          country: row.negara,
+          province: row.provinsi,
+          city: row.kabupaten_kota,
+          district: row.kecamatan,
+          village: row.kelurahan_desa,
+          rtRw: row.rt_rw,
+          postalCode: row.kode_pos,
+          ktpDocument: row.dokumen_ktp,
+          profilePhoto: row.foto_profil,
           email: row.email,
           whatsapp: row.no_wa,
           phone: row.no_tlp,
@@ -606,6 +660,15 @@ export default function EmployeePage() {
                     }
 
                     const formData = new FormData(event.currentTarget);
+                    try {
+                      const ktpUrl = await uploadEmployeeFile(formData.get("dokumen_ktp") as File | null, "/api/cloudinary/upload");
+                      const profileUrl = await uploadEmployeeFile(formData.get("foto_profil") as File | null, "/api/cloudinary/profile");
+                      if (ktpUrl) formData.set("dokumen_ktp_url", ktpUrl);
+                      if (profileUrl) formData.set("foto_profil_url", profileUrl);
+                    } catch (error) {
+                      setSaveEmployeeMessage({ type: "error", text: error instanceof Error ? error.message : "Upload file gagal." });
+                      return;
+                    }
                     const roleValue = String(formData.get("role") ?? "Staff");
                     const sectorNames: string[] = [];
                     const nextDivision = roleValue === "Super Admin" || roleValue === "Manager" ? "MG" : "OP";
@@ -636,9 +699,25 @@ export default function EmployeePage() {
                       nama_lengkap: String(
                         formData.get("nama_lengkap") ?? "",
                       ).trim(),
-                      nik: String(formData.get("nik") ?? "").trim(),
-                      email: String(formData.get("email") ?? "").trim() || null,
-                      no_wa: String(formData.get("no_wa") ?? "") || null,
+                      nik: formValue(formData, "kewarganegaraan") === "WNA" ? null : formValue(formData, "nik"),
+                      kewarganegaraan: formValue(formData, "kewarganegaraan"),
+                      jenis_identitas: formValue(formData, "jenis_identitas"),
+                      nomor_paspor: formValue(formData, "nomor_paspor"),
+                      status_pernikahan: formValue(formData, "status_pernikahan"),
+                      agama: formValue(formData, "agama"),
+                      email_pribadi: formValue(formData, "email_pribadi"),
+                      email_perusahaan: formValue(formData, "email_perusahaan"),
+                      email: formValue(formData, "email_perusahaan") ?? formValue(formData, "email_pribadi"),
+                      negara: formValue(formData, "negara"),
+                      provinsi: formValue(formData, "provinsi"),
+                      kabupaten_kota: formValue(formData, "kabupaten_kota"),
+                      kecamatan: formValue(formData, "kecamatan"),
+                      kelurahan_desa: formValue(formData, "kelurahan_desa"),
+                      rt_rw: formValue(formData, "rt_rw"),
+                      kode_pos: formValue(formData, "kode_pos"),
+                      dokumen_ktp: formValue(formData, "dokumen_ktp_url") ?? selectedEmployee.ktpDocument ?? null,
+                      foto_profil: formValue(formData, "foto_profil_url") ?? selectedEmployee.profilePhoto ?? null,
+                      no_wa: formValue(formData, "no_wa"),
                       no_tlp: String(formData.get("no_tlp") ?? "") || null,
                       tempat_lahir:
                         String(formData.get("tempat_lahir") ?? "") || null,
@@ -685,7 +764,7 @@ export default function EmployeePage() {
                       id: nextEmployeeCode || selectedEmployee.id,
                       role: roleValue,
                       sectors: sectorNames,
-                      nik: updates.nik,
+                      nik: updates.nik ?? undefined,
                       email: updates.email ?? undefined,
                       whatsapp: updates.no_wa ?? undefined,
                       phone: updates.no_tlp ?? undefined,
@@ -721,57 +800,16 @@ export default function EmployeePage() {
                     name="nama_lengkap"
                     defaultValue={selectedEmployee.name}
                   />
-                  <FormField
-                    label="NIK"
-                    name="nik"
-                    defaultValue={selectedEmployee.nik}
-                  />
-                  <FormField
-                    label="Email"
-                    name="email"
-                    type="email"
-                    defaultValue={selectedEmployee.email}
-                  />
-                  <FormField
-                    label="Nomor WhatsApp"
-                    name="no_wa"
-                    defaultValue={selectedEmployee.whatsapp}
-                  />
-                  <FormField
-                    label="Nomor telepon"
-                    name="no_tlp"
-                    defaultValue={selectedEmployee.phone}
-                  />
-                  <FormField
-                    label="Tempat lahir"
-                    name="tempat_lahir"
-                    defaultValue={selectedEmployee.birthPlace}
-                  />
-                  <FormField
-                    label="Tanggal lahir"
-                    name="tanggal_lahir"
-                    type="date"
-                    defaultValue={toDateInputValue(selectedEmployee.birthDate)}
-                  />
-                  <label className="space-y-1.5 text-sm">
-                    <span className="font-medium text-foreground">
-                      Jenis kelamin
-                    </span>
-                    <select
-                      name="jenis_kelamin"
-                      defaultValue={selectedEmployee.gender}
-                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
-                    >
-                      <option>Laki-laki</option>
-                      <option>Perempuan</option>
-                    </select>
-                  </label>
+                  <IdentityFields employee={selectedEmployee} />
+                  <AddressFields employee={selectedEmployee} />
+                  <FileFields employee={selectedEmployee} />
+                  <FormField label="Nomor identitas (NIK)" name="nik" required={false} defaultValue={selectedEmployee.nik} />
                   <label className="space-y-1.5 text-sm">
                     <span className="font-medium text-foreground">Role</span>
                     <select
                       name="role"
                       defaultValue={selectedEmployee.role}
-                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
                     >
                       <option>Staff</option>
                       <option>Manager</option>
@@ -787,7 +825,7 @@ export default function EmployeePage() {
                       className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
                     />
                   </label>
-                  <fieldset className="space-y-2 sm:col-span-2">
+                  <FileFields />`r`n                  <fieldset className="space-y-2 sm:col-span-2">
                     <legend className="text-sm font-medium text-foreground">
                       Unit operasional
                     </legend>
@@ -944,7 +982,7 @@ export default function EmployeePage() {
                   const values = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input[name="operational-unit"]:checked')).map((input) => input.value);
                   employeeDraftRef.current.delete("operational-unit");
                   values.forEach((value) => employeeDraftRef.current.append("operational-unit", value));
-                } else if (target.name) {
+                } else if (target.name && target.type !== "file") {
                   employeeDraftRef.current.set(target.name, target.value);
                 }
               }}
@@ -966,6 +1004,15 @@ export default function EmployeePage() {
                 }
                 formData.delete("operational-unit");
                 employeeDraftRef.current.getAll("operational-unit").forEach((value) => formData.append("operational-unit", value));
+                try {
+                  const ktpUrl = await uploadEmployeeFile(formData.get("dokumen_ktp") as File | null, "/api/cloudinary/upload");
+                  const profileUrl = await uploadEmployeeFile(formData.get("foto_profil") as File | null, "/api/cloudinary/profile");
+                  if (ktpUrl) formData.set("dokumen_ktp_url", ktpUrl);
+                  if (profileUrl) formData.set("foto_profil_url", profileUrl);
+                } catch (error) {
+                  setSaveEmployeeMessage({ type: "error", text: error instanceof Error ? error.message : "Upload file gagal." });
+                  return;
+                }
                 const fullName = String(
                   formData.get("nama_lengkap") ?? "",
                 ).trim();
@@ -999,9 +1046,20 @@ export default function EmployeePage() {
                     .insert({
                       employee_code: employeeCode,
                       nama_lengkap: fullName,
-                      nik,
+                      nik: formValue(formData, "kewarganegaraan") === "WNA" ? null : nik,
+                      kewarganegaraan: formValue(formData, "kewarganegaraan"),
+                      jenis_identitas: formValue(formData, "jenis_identitas"),
+                      nomor_paspor: formValue(formData, "nomor_paspor"),
+                      status_pernikahan: formValue(formData, "status_pernikahan"),
+                      agama: formValue(formData, "agama"),
+                      email_pribadi: formValue(formData, "email_pribadi"),
+                      email_perusahaan: formValue(formData, "email_perusahaan"),
                       email: email || null,
-                      no_wa: String(formData.get("no_wa") ?? "") || null,
+                      negara: formValue(formData, "negara"), provinsi: formValue(formData, "provinsi"),
+                      kabupaten_kota: formValue(formData, "kabupaten_kota"), kecamatan: formValue(formData, "kecamatan"),
+                      kelurahan_desa: formValue(formData, "kelurahan_desa"), rt_rw: formValue(formData, "rt_rw"), kode_pos: formValue(formData, "kode_pos"),
+                      dokumen_ktp: formValue(formData, "dokumen_ktp_url"), foto_profil: formValue(formData, "foto_profil_url"),
+                      no_wa: formValue(formData, "no_wa"),
                       no_tlp: String(formData.get("no_tlp") ?? "") || null,
                       tempat_lahir:
                         String(formData.get("tempat_lahir") ?? "") || null,
@@ -1094,16 +1152,16 @@ export default function EmployeePage() {
                     name="nama_lengkap"
                     placeholder="Contoh: Ahmad Fauzi"
                   />
+                  <IdentityFields basicOnly />
                   <FormField
-                    label="NIK"
-                    name="nik"
-                    placeholder="Masukkan NIK"
+                    label="Tempat lahir"
+                    name="tempat_lahir"
+                    placeholder="Contoh: Jakarta"
                   />
                   <FormField
-                    label="Email"
-                    name="email"
-                    type="email"
-                    placeholder="nama@contoh.com"
+                    label="Tanggal lahir"
+                    name="tanggal_lahir"
+                    type="date"
                   />
                   <FormField
                     label="Nomor WhatsApp"
@@ -1115,16 +1173,6 @@ export default function EmployeePage() {
                     name="no_tlp"
                     placeholder="Nomor telepon"
                   />
-                  <FormField
-                    label="Tempat lahir"
-                    name="tempat_lahir"
-                    placeholder="Contoh: Jakarta"
-                  />
-                  <FormField
-                    label="Tanggal lahir"
-                    name="tanggal_lahir"
-                    type="date"
-                  />
                   <label className="space-y-1.5 text-sm">
                     <span className="font-medium text-foreground">
                       Jenis kelamin
@@ -1132,7 +1180,7 @@ export default function EmployeePage() {
                     <select
                       name="jenis_kelamin"
                       required
-                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
                     >
                       <option value="">Pilih jenis kelamin</option>
                       <option>Laki-laki</option>
@@ -1144,14 +1192,15 @@ export default function EmployeePage() {
                     <select
                       name="role"
                       required
-                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
                     >
                       <option>Staff</option>
                       <option>Manager</option>
                     </select>
                   </label>
+                  <AddressFields />
                   <label className="space-y-1.5 text-sm sm:col-span-2">
-                    <span className="font-medium text-foreground">Alamat</span>
+                    <span className="font-medium text-foreground">Alamat lengkap</span>
                     <textarea
                       name="alamat"
                       required
@@ -1259,6 +1308,156 @@ export default function EmployeePage() {
       )}
     </div>
   );
+}
+
+type StyledSelectOption = { value: string; label: string };
+
+function SearchableSelect({
+  name,
+  value,
+  options,
+  onChange,
+  disabled = false,
+}: {
+  name: string;
+  value: string;
+  options: StyledSelectOption[];
+  onChange?: (value: string) => void;
+  disabled?: boolean;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.value === value);
+  const filtered = options.filter((option) =>
+    option.label.toLowerCase().includes(query.toLowerCase().trim()),
+  );
+
+  return (
+    <div className="relative">
+      <input type="hidden" name={name} value={value} />
+      <input
+        value={open ? query : selected?.label ?? ""}
+        placeholder={`Pilih atau ketik ${name.replaceAll("_", " ")}`}
+        disabled={disabled}
+        onFocus={() => {
+          setQuery("");
+          setOpen(true);
+        }}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setOpen(true);
+        }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        className="h-9 w-full rounded-md border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-none outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
+      />
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      {open && !disabled && (
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10">
+          {filtered.length ? filtered.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onChange?.(option.value);
+                setQuery("");
+                setOpen(false);
+              }}
+              className="flex w-full rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground"
+            >
+              {option.label}
+            </button>
+          )) : <p className="px-3 py-2 text-sm text-muted-foreground">Data tidak ditemukan</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StyledSelect({
+  name,
+  value,
+  options,
+  onChange,
+  disabled = false,
+  submittedValue,
+}: {
+  name: string;
+  value: string;
+  options: StyledSelectOption[];
+  onChange?: (value: string) => void;
+  disabled?: boolean;
+  submittedValue?: string;
+}) {
+  return (
+    <>
+      <input type="hidden" name={name} value={value} />
+      <Select value={value} onValueChange={(nextValue) => nextValue && onChange?.(nextValue)} disabled={disabled}>
+        <SelectTrigger className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-none data-[size=default]:h-9">
+          <SelectValue placeholder={`Pilih ${name.replaceAll("_", " ")}`} />
+        </SelectTrigger>
+        <SelectContent
+          align="start"
+          side="bottom"
+          sideOffset={6}
+          className="max-h-48 min-w-[var(--anchor-width)] rounded-lg border border-border bg-popover p-1 shadow-lg ring-1 ring-foreground/10"
+        >
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </>
+  );
+}
+
+function IdentityFields({ employee, basicOnly = false }: { employee?: Employee; basicOnly?: boolean }) {
+  const [citizenship, setCitizenship] = useState(employee?.citizenship ?? "WNI");
+  const isWna = citizenship === "WNA";
+
+  return <>
+    <label className="space-y-1.5 text-sm">
+      <span className="font-medium text-foreground">Kewarganegaraan</span>
+      <StyledSelect name="kewarganegaraan" value={citizenship} onChange={setCitizenship} options={[{ value: "WNI", label: "WNI" }, { value: "WNA", label: "WNA" }]} />
+    </label>
+    <label className="space-y-1.5 text-sm">
+      <span className="font-medium text-foreground">Jenis identitas</span>
+      <StyledSelect name="jenis_identitas" value={employee?.identityType ?? (isWna ? "Paspor" : "KTP")} options={[{ value: "KTP", label: "KTP" }, { value: "Paspor", label: "Paspor" }]} />
+    </label>
+    {isWna ? (
+      <FormField label="Nomor paspor" name="nomor_paspor" required defaultValue={employee?.passportNumber} />
+    ) : (
+      <FormField label="NIK" name="nik" required defaultValue={employee?.nik} />
+    )}
+    {basicOnly ? null : <>
+    <FormField label="Status pernikahan" name="status_pernikahan" required={false} defaultValue={employee?.maritalStatus} />
+    <FormField label="Agama" name="agama" required={false} defaultValue={employee?.religion} />
+    <FormField label="Email pribadi" name="email_pribadi" type="email" required={false} defaultValue={employee?.personalEmail} />
+    <FormField label="Email perusahaan" name="email_perusahaan" type="email" required={false} defaultValue={employee?.companyEmail} />
+    </>}
+  </>;
+}
+
+type RegionOption = { code: string; name: string };
+const INDONESIAN_PROVINCE_CODES = ["11","12","13","14","15","16","17","18","19","21","31","32","33","34","35","36","51","52","53","61","62","63","64","65","71","72","73","74","75","76","81","82","91","92","93","94","95","96"];
+function parseRegionOptions(value: unknown): RegionOption[] { const html = typeof value === "object" && value !== null && "opt" in value ? String((value as { opt?: unknown }).opt ?? "") : ""; return Array.from(html.matchAll(/<option value='([^']+)'>([^<]+)<\/option>/g)).map((m) => ({ code: m[1], name: m[2].trim() })); }
+function AddressFields({ employee }: { employee?: Employee }) {
+  const [country, setCountry] = useState(employee?.country ?? "Indonesia"); const [provinces, setProvinces] = useState<RegionOption[]>([]); const [cities, setCities] = useState<RegionOption[]>([]); const [districts, setDistricts] = useState<RegionOption[]>([]); const [provinceCode, setProvinceCode] = useState(""); const [cityCode, setCityCode] = useState(""); const [provinceValue, setProvinceValue] = useState(employee?.province ?? ""); const [cityValue, setCityValue] = useState(employee?.city ?? ""); const [districtValue, setDistrictValue] = useState(employee?.district ?? ""); const isIndonesia = country.toLowerCase() === "indonesia";
+  useEffect(() => { if (!isIndonesia) return; let cancelled = false; Promise.all(INDONESIAN_PROVINCE_CODES.map((code) => fetch(`/api/wilayah?id=${code}`).then((r) => r.json()))).then((items) => { if (!cancelled) setProvinces(Array.from(new Map(items.flatMap(parseRegionOptions).map((x) => [x.code, x])).values()).sort((a,b) => a.name.localeCompare(b.name,"id"))); }).catch(() => setProvinces([])); return () => { cancelled = true; }; }, [isIndonesia]);
+  useEffect(() => { if (!isIndonesia || !provinceCode) { setCities([]); return; } let cancelled = false; fetch(`/api/wilayah?id=${provinceCode}`).then((r) => r.json()).then((d) => { if (!cancelled) setCities(parseRegionOptions(d)); }); return () => { cancelled = true; }; }, [isIndonesia, provinceCode]);
+  useEffect(() => { if (!isIndonesia || !cityCode) { setDistricts([]); return; } let cancelled = false; fetch(`/api/wilayah?id=${cityCode}`).then((r) => r.json()).then((d) => { if (!cancelled) setDistricts(parseRegionOptions(d)); }); return () => { cancelled = true; }; }, [isIndonesia, cityCode]);
+  useEffect(() => { const match = provinces.find((x) => x.name === provinceValue || x.code === provinceValue); if (isIndonesia && match && !provinceCode) setProvinceCode(match.code); }, [isIndonesia, provinces, provinceValue, provinceCode]);
+  useEffect(() => { const match = cities.find((x) => x.name === cityValue || x.code === cityValue); if (match && !cityCode) setCityCode(match.code); }, [cities, cityValue, cityCode]);
+  const cls = "h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50";
+  const select = (label: string, name: string, value: string, options: RegionOption[], disabled: boolean, onChange: (value: string) => void) => <label className="space-y-1.5 text-sm"><span className="font-medium text-foreground">{label}</span><SearchableSelect name={name} value={value} disabled={disabled} onChange={onChange} options={options.map((option) => ({ value: option.code, label: option.name }))} /></label>;
+  const countryOptions = ["Indonesia", "Malaysia", "Singapura", "Turki", "Arab Saudi", "Jepang", "Korea Selatan", "Amerika Serikat", "Australia", "Lainnya"].map((value) => ({ value, label: value === "Lainnya" ? "Negara lainnya" : value }));
+  return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className="font-medium text-foreground">Negara</span><SearchableSelect name="negara" value={country || "Indonesia"} onChange={(value) => { setCountry(value); setProvinceCode(""); setCityCode(""); setProvinceValue(""); setCityValue(""); setDistrictValue(""); }} options={countryOptions} /></label>{isIndonesia ? <>{select("Provinsi","provinsi",provinceCode,provinces,false,(v) => { const x=provinces.find((o)=>o.code===v); setProvinceCode(v); setProvinceValue(x?.name??""); setCityCode(""); setCityValue(""); setDistrictValue(""); })}{select("Kabupaten/Kota","kabupaten_kota",cityCode,cities,!provinceCode,(v) => { const x=cities.find((o)=>o.code===v); setCityCode(v); setCityValue(x?.name??""); setDistrictValue(""); })}{select("Kecamatan","kecamatan",districtValue,districts,!cityCode,(v: string) => setDistrictValue(districts.find((o)=>o.code===v)?.name??""))}</> : <><FormField label="Provinsi" name="provinsi" required={false} defaultValue={provinceValue} /><FormField label="Kabupaten/Kota" name="kabupaten_kota" required={false} defaultValue={cityValue} /><FormField label="Kecamatan" name="kecamatan" required={false} defaultValue={districtValue} /></>}<FormField label="Kelurahan/Desa" name="kelurahan_desa" required={false} defaultValue={employee?.village} /><FormField label="RT/RW" name="rt_rw" required={false} defaultValue={employee?.rtRw} /><FormField label="Kode pos" name="kode_pos" required={false} defaultValue={employee?.postalCode} /></div>;
+}
+function FileFields({ employee }: { employee?: Employee }) {
+  return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className="font-medium">Dokumen KTP/Paspor</span><input name="dokumen_ktp" type="file" accept="image/*,.pdf" className="block w-full text-xs" />{employee?.ktpDocument && <a className="text-xs text-primary" href={employee.ktpDocument} target="_blank">Lihat dokumen</a>}</label><label className="space-y-1.5 text-sm"><span className="font-medium">Foto profil</span><input name="foto_profil" type="file" accept="image/*" className="block w-full text-xs" />{employee?.profilePhoto && <a className="text-xs text-primary" href={employee.profilePhoto} target="_blank">Lihat foto</a>}</label></div>;
 }
 
 function DetailItem({
