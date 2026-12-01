@@ -809,7 +809,7 @@ export default function EmployeePage() {
                     <select
                       name="role"
                       defaultValue={selectedEmployee.role}
-                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className={FIELD_CONTROL_CLASS}
                     >
                       <option>Staff</option>
                       <option>Manager</option>
@@ -822,7 +822,7 @@ export default function EmployeePage() {
                       name="alamat"
                       defaultValue={selectedEmployee.address}
                       rows={3}
-                      className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className={FIELD_TEXTAREA_CLASS}
                     />
                   </label>
                   <FileFields />`r`n                  <fieldset className="space-y-2 sm:col-span-2">
@@ -1153,18 +1153,7 @@ export default function EmployeePage() {
                     placeholder="Contoh: Ahmad Fauzi"
                   />
                   <IdentityFields basicOnly />
-                  <label className="space-y-1.5 text-sm">
-                    <span className="font-medium text-foreground">Jenis kelamin</span>
-                    <select
-                      name="jenis_kelamin"
-                      required
-                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
-                    >
-                      <option value="">Pilih jenis kelamin</option>
-                      <option>Laki-laki</option>
-                      <option>Perempuan</option>
-                    </select>
-                  </label>
+                  <GenderField />
                   <FormField
                     label="Tempat lahir"
                     name="tempat_lahir"
@@ -1193,7 +1182,7 @@ export default function EmployeePage() {
                       required
                       rows={3}
                       placeholder="Masukkan alamat lengkap"
-                      className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className={FIELD_TEXTAREA_CLASS}
                     />
                   </label>
                   <AddressFields />
@@ -1226,7 +1215,7 @@ export default function EmployeePage() {
                     <select
                       name="role"
                       required
-                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      className={`${FIELD_CONTROL_CLASS} pr-9`}
                     >
                       <option>Staff</option>
                       <option>Manager</option>
@@ -1309,6 +1298,10 @@ export default function EmployeePage() {
   );
 }
 
+const FIELD_LABEL_CLASS = "font-medium text-foreground";
+const FIELD_CONTROL_CLASS = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50";
+const FIELD_TEXTAREA_CLASS = "w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30";
+
 type StyledSelectOption = { value: string; label: string };
 
 function SearchableSelect({
@@ -1347,7 +1340,7 @@ function SearchableSelect({
           setOpen(true);
         }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="h-9 w-full rounded-md border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-none outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
+        className={`${FIELD_CONTROL_CLASS} pr-9`}
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
@@ -1365,7 +1358,7 @@ function SearchableSelect({
                 setQuery("");
                 setOpen(false);
               }}
-              className="flex w-full rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground"
+              className="flex w-full rounded-md px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
             >
               {option.label}
             </button>
@@ -1395,7 +1388,7 @@ function StyledSelect({
     <>
       <input type="hidden" name={name} value={value} />
       <Select value={value} onValueChange={(nextValue) => nextValue && onChange?.(nextValue)} disabled={disabled}>
-        <SelectTrigger className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-none data-[size=default]:h-9">
+        <SelectTrigger className={`${FIELD_CONTROL_CLASS} pr-9 shadow-none data-[size=default]:h-9`}>
           <SelectValue placeholder={`Pilih ${name.replaceAll("_", " ")}`} />
         </SelectTrigger>
         <SelectContent
@@ -1413,6 +1406,25 @@ function StyledSelect({
   );
 }
 
+function GenderField() {
+  const [gender, setGender] = useState("");
+
+  return (
+    <label className="space-y-1.5 text-sm">
+      <span className={FIELD_LABEL_CLASS}>Jenis kelamin</span>
+      <StyledSelect
+        name="jenis_kelamin"
+        value={gender}
+        onChange={setGender}
+        options={[
+          { value: "Laki-laki", label: "Laki-laki" },
+          { value: "Perempuan", label: "Perempuan" },
+        ]}
+      />
+    </label>
+  );
+}
+
 function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { employee?: Employee; basicOnly?: boolean; detailsOnly?: boolean }) {
   const [citizenship, setCitizenship] = useState(employee?.citizenship ?? "WNI");
   const isWna = citizenship === "WNA";
@@ -1420,7 +1432,7 @@ function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { 
   return <>
     {!detailsOnly && <>
       <label className="space-y-1.5 text-sm">
-        <span className="font-medium text-foreground">Kewarganegaraan</span>
+        <span className={FIELD_LABEL_CLASS}>Kewarganegaraan</span>
         <StyledSelect name="kewarganegaraan" value={citizenship} onChange={setCitizenship} options={[{ value: "WNI", label: "WNI" }, { value: "WNA", label: "WNA" }]} />
       </label>
       {isWna ? (
@@ -1439,22 +1451,24 @@ function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { 
 }
 
 type RegionOption = { code: string; name: string };
-const INDONESIAN_PROVINCE_CODES = ["11","12","13","14","15","16","17","18","19","21","31","32","33","34","35","36","51","52","53","61","62","63","64","65","71","72","73","74","75","76","81","82","91","92","93","94","95","96"];
+const INDONESIAN_PROVINCES: RegionOption[] = [
+  ["11", "Aceh"], ["12", "Sumatera Utara"], ["13", "Sumatera Barat"], ["14", "Riau"], ["15", "Jambi"], ["16", "Sumatera Selatan"], ["17", "Bengkulu"], ["18", "Lampung"], ["19", "Kepulauan Bangka Belitung"], ["21", "Kepulauan Riau"], ["31", "DKI Jakarta"], ["32", "Jawa Barat"], ["33", "Jawa Tengah"], ["34", "Daerah Istimewa Yogyakarta"], ["35", "Jawa Timur"], ["36", "Banten"], ["51", "Bali"], ["52", "Nusa Tenggara Barat"], ["53", "Nusa Tenggara Timur"], ["61", "Kalimantan Barat"], ["62", "Kalimantan Tengah"], ["63", "Kalimantan Selatan"], ["64", "Kalimantan Timur"], ["65", "Kalimantan Utara"], ["71", "Sulawesi Utara"], ["72", "Sulawesi Tengah"], ["73", "Sulawesi Selatan"], ["74", "Sulawesi Tenggara"], ["75", "Gorontalo"], ["76", "Sulawesi Barat"], ["81", "Maluku"], ["82", "Maluku Utara"], ["91", "Papua Barat"], ["92", "Papua Barat Daya"], ["93", "Papua"], ["94", "Papua Selatan"], ["95", "Papua Tengah"], ["96", "Papua Pegunungan"],
+].map(([code, name]) => ({ code, name }));
 function parseRegionOptions(value: unknown): RegionOption[] { const html = typeof value === "object" && value !== null && "opt" in value ? String((value as { opt?: unknown }).opt ?? "") : ""; return Array.from(html.matchAll(/<option value='([^']+)'>([^<]+)<\/option>/g)).map((m) => ({ code: m[1], name: m[2].trim() })); }
 function AddressFields({ employee }: { employee?: Employee }) {
   const [country, setCountry] = useState(employee?.country ?? "Indonesia"); const [provinces, setProvinces] = useState<RegionOption[]>([]); const [cities, setCities] = useState<RegionOption[]>([]); const [districts, setDistricts] = useState<RegionOption[]>([]); const [provinceCode, setProvinceCode] = useState(""); const [cityCode, setCityCode] = useState(""); const [provinceValue, setProvinceValue] = useState(employee?.province ?? ""); const [cityValue, setCityValue] = useState(employee?.city ?? ""); const [districtValue, setDistrictValue] = useState(employee?.district ?? ""); const isIndonesia = country.toLowerCase() === "indonesia";
-  useEffect(() => { if (!isIndonesia) return; let cancelled = false; Promise.all(INDONESIAN_PROVINCE_CODES.map((code) => fetch(`/api/wilayah?id=${code}`).then((r) => r.json()))).then((items) => { if (!cancelled) setProvinces(Array.from(new Map(items.flatMap(parseRegionOptions).map((x) => [x.code, x])).values()).sort((a,b) => a.name.localeCompare(b.name,"id"))); }).catch(() => setProvinces([])); return () => { cancelled = true; }; }, [isIndonesia]);
+  useEffect(() => { if (isIndonesia) setProvinces(INDONESIAN_PROVINCES); }, [isIndonesia]);
   useEffect(() => { if (!isIndonesia || !provinceCode) { setCities([]); return; } let cancelled = false; fetch(`/api/wilayah?id=${provinceCode}`).then((r) => r.json()).then((d) => { if (!cancelled) setCities(parseRegionOptions(d)); }); return () => { cancelled = true; }; }, [isIndonesia, provinceCode]);
   useEffect(() => { if (!isIndonesia || !cityCode) { setDistricts([]); return; } let cancelled = false; fetch(`/api/wilayah?id=${cityCode}`).then((r) => r.json()).then((d) => { if (!cancelled) setDistricts(parseRegionOptions(d)); }); return () => { cancelled = true; }; }, [isIndonesia, cityCode]);
   useEffect(() => { const match = provinces.find((x) => x.name === provinceValue || x.code === provinceValue); if (isIndonesia && match && !provinceCode) setProvinceCode(match.code); }, [isIndonesia, provinces, provinceValue, provinceCode]);
   useEffect(() => { const match = cities.find((x) => x.name === cityValue || x.code === cityValue); if (match && !cityCode) setCityCode(match.code); }, [cities, cityValue, cityCode]);
   const cls = "h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50";
-  const select = (label: string, name: string, value: string, options: RegionOption[], disabled: boolean, onChange: (value: string) => void) => <label className="space-y-1.5 text-sm"><span className="font-medium text-foreground">{label}</span><SearchableSelect name={name} value={value} disabled={disabled} onChange={onChange} options={options.map((option) => ({ value: option.code, label: option.name }))} /></label>;
+  const select = (label: string, name: string, value: string, options: RegionOption[], disabled: boolean, onChange: (value: string) => void) => <label className="space-y-1.5 text-sm"><span className={FIELD_LABEL_CLASS}>{label}</span><SearchableSelect name={name} value={value} disabled={disabled} onChange={onChange} options={options.map((option) => ({ value: option.code, label: option.name }))} /></label>;
   const countryOptions = ["Indonesia", "Malaysia", "Singapura", "Turki", "Arab Saudi", "Jepang", "Korea Selatan", "Amerika Serikat", "Australia", "Lainnya"].map((value) => ({ value, label: value === "Lainnya" ? "Negara lainnya" : value }));
-  return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className="font-medium text-foreground">Negara</span><SearchableSelect name="negara" value={country || "Indonesia"} onChange={(value) => { setCountry(value); setProvinceCode(""); setCityCode(""); setProvinceValue(""); setCityValue(""); setDistrictValue(""); }} options={countryOptions} /></label>{isIndonesia ? <>{select("Provinsi","provinsi",provinceCode,provinces,false,(v) => { const x=provinces.find((o)=>o.code===v); setProvinceCode(v); setProvinceValue(x?.name??""); setCityCode(""); setCityValue(""); setDistrictValue(""); })}{select("Kabupaten/Kota","kabupaten_kota",cityCode,cities,!provinceCode,(v) => { const x=cities.find((o)=>o.code===v); setCityCode(v); setCityValue(x?.name??""); setDistrictValue(""); })}{select("Kecamatan","kecamatan",districtValue,districts,!cityCode,(v: string) => setDistrictValue(districts.find((o)=>o.code===v)?.name??""))}</> : <><FormField label="Provinsi" name="provinsi" required={false} defaultValue={provinceValue} /><FormField label="Kabupaten/Kota" name="kabupaten_kota" required={false} defaultValue={cityValue} /><FormField label="Kecamatan" name="kecamatan" required={false} defaultValue={districtValue} /></>}<FormField label="Kelurahan/Desa" name="kelurahan_desa" required={false} defaultValue={employee?.village} /><FormField label="RT/RW" name="rt_rw" required={false} defaultValue={employee?.rtRw} /><FormField label="Kode pos" name="kode_pos" required={false} defaultValue={employee?.postalCode} /></div>;
+  return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className={FIELD_LABEL_CLASS}>Negara</span><SearchableSelect name="negara" value={country || "Indonesia"} onChange={(value) => { setCountry(value); setProvinceCode(""); setCityCode(""); setProvinceValue(""); setCityValue(""); setDistrictValue(""); }} options={countryOptions} /></label>{isIndonesia ? <>{select("Provinsi","provinsi",provinceCode,provinces,false,(v) => { const x=provinces.find((o)=>o.code===v); setProvinceCode(v); setProvinceValue(x?.name??""); setCityCode(""); setCityValue(""); setDistrictValue(""); })}{select("Kabupaten/Kota","kabupaten_kota",cityCode,cities,!provinceCode,(v) => { const x=cities.find((o)=>o.code===v); setCityCode(v); setCityValue(x?.name??""); setDistrictValue(""); })}{select("Kecamatan","kecamatan",districtValue,districts,!cityCode,(v: string) => setDistrictValue(districts.find((o)=>o.code===v)?.name??""))}</> : <><FormField label="Provinsi" name="provinsi" required={false} defaultValue={provinceValue} /><FormField label="Kabupaten/Kota" name="kabupaten_kota" required={false} defaultValue={cityValue} /><FormField label="Kecamatan" name="kecamatan" required={false} defaultValue={districtValue} /></>}<FormField label="Kelurahan/Desa" name="kelurahan_desa" required={false} defaultValue={employee?.village} /><FormField label="RT/RW" name="rt_rw" required={false} defaultValue={employee?.rtRw} /><FormField label="Kode pos" name="kode_pos" required={false} defaultValue={employee?.postalCode} /></div>;
 }
 function FileFields({ employee }: { employee?: Employee }) {
-  return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className="font-medium">Dokumen KTP/Paspor</span><input name="dokumen_ktp" type="file" accept="image/*,.pdf" className="block w-full text-xs" />{employee?.ktpDocument && <a className="text-xs text-primary" href={employee.ktpDocument} target="_blank">Lihat dokumen</a>}</label><label className="space-y-1.5 text-sm"><span className="font-medium">Foto profil</span><input name="foto_profil" type="file" accept="image/*" className="block w-full text-xs" />{employee?.profilePhoto && <a className="text-xs text-primary" href={employee.profilePhoto} target="_blank">Lihat foto</a>}</label></div>;
+  return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className="font-medium">Dokumen KTP/Paspor</span><input name="dokumen_ktp" type="file" accept="image/*,.pdf" className={`${FIELD_CONTROL_CLASS} file:mr-3 file:border-0 file:bg-transparent file:text-xs file:font-medium`} />{employee?.ktpDocument && <a className="text-xs text-primary" href={employee.ktpDocument} target="_blank">Lihat dokumen</a>}</label><label className="space-y-1.5 text-sm"><span className="font-medium">Foto profil</span><input name="foto_profil" type="file" accept="image/*" className={`${FIELD_CONTROL_CLASS} file:mr-3 file:border-0 file:bg-transparent file:text-xs file:font-medium`} />{employee?.profilePhoto && <a className="text-xs text-primary" href={employee.profilePhoto} target="_blank">Lihat foto</a>}</label></div>;
 }
 
 function DetailItem({
@@ -1545,7 +1559,7 @@ function FormField({
 
   return (
     <label className="space-y-1.5 text-sm">
-      <span className="font-medium text-foreground">{label}</span>
+      <span className={FIELD_LABEL_CLASS}>{label}</span>
       <input
         required={required}
         name={name}
@@ -1559,7 +1573,7 @@ function FormField({
         placeholder={placeholder}
         value={value}
         onChange={handleChange}
-        className={`h-9 w-full rounded-md border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 ${validationMessage ? "border-red-400 focus:border-red-500 focus:ring-red-500/30" : "border-input"}`}
+        className={`${FIELD_CONTROL_CLASS} ${validationMessage ? "border-red-400 focus:border-red-500 focus:ring-red-500/30" : ""}`}
       />
       {validationMessage && (
         <span className="block text-xs text-red-600">{validationMessage}</span>
