@@ -1163,20 +1163,8 @@ export default function EmployeePage() {
                     name="tanggal_lahir"
                     type="date"
                   />
-                  <FormField
-                    label="Nomor WhatsApp"
-                    name="no_wa"
-                    placeholder="08xxxxxxxxxx"
-                  />
-                  <FormField
-                    label="Nomor telepon"
-                    name="no_tlp"
-                    placeholder="Nomor telepon"
-                  />
                   <label className="space-y-1.5 text-sm">
-                    <span className="font-medium text-foreground">
-                      Jenis kelamin
-                    </span>
+                    <span className="font-medium text-foreground">Jenis kelamin</span>
                     <select
                       name="jenis_kelamin"
                       required
@@ -1187,6 +1175,17 @@ export default function EmployeePage() {
                       <option>Perempuan</option>
                     </select>
                   </label>
+                  <IdentityFields detailsOnly />
+                  <FormField
+                    label="Nomor WhatsApp"
+                    name="no_wa"
+                    placeholder="08xxxxxxxxxx"
+                  />
+                  <FormField
+                    label="Nomor telepon"
+                    name="no_tlp"
+                    placeholder="Nomor telepon"
+                  />
                   <label className="space-y-1.5 text-sm">
                     <span className="font-medium text-foreground">Role</span>
                     <select
@@ -1414,29 +1413,31 @@ function StyledSelect({
   );
 }
 
-function IdentityFields({ employee, basicOnly = false }: { employee?: Employee; basicOnly?: boolean }) {
+function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { employee?: Employee; basicOnly?: boolean; detailsOnly?: boolean }) {
   const [citizenship, setCitizenship] = useState(employee?.citizenship ?? "WNI");
   const isWna = citizenship === "WNA";
 
   return <>
-    <label className="space-y-1.5 text-sm">
-      <span className="font-medium text-foreground">Kewarganegaraan</span>
-      <StyledSelect name="kewarganegaraan" value={citizenship} onChange={setCitizenship} options={[{ value: "WNI", label: "WNI" }, { value: "WNA", label: "WNA" }]} />
-    </label>
-    <label className="space-y-1.5 text-sm">
-      <span className="font-medium text-foreground">Jenis identitas</span>
-      <StyledSelect name="jenis_identitas" value={employee?.identityType ?? (isWna ? "Paspor" : "KTP")} options={[{ value: "KTP", label: "KTP" }, { value: "Paspor", label: "Paspor" }]} />
-    </label>
-    {isWna ? (
-      <FormField label="Nomor paspor" name="nomor_paspor" required defaultValue={employee?.passportNumber} />
-    ) : (
-      <FormField label="NIK" name="nik" required defaultValue={employee?.nik} />
-    )}
-    {basicOnly ? null : <>
-    <FormField label="Status pernikahan" name="status_pernikahan" required={false} defaultValue={employee?.maritalStatus} />
-    <FormField label="Agama" name="agama" required={false} defaultValue={employee?.religion} />
-    <FormField label="Email pribadi" name="email_pribadi" type="email" required={false} defaultValue={employee?.personalEmail} />
-    <FormField label="Email perusahaan" name="email_perusahaan" type="email" required={false} defaultValue={employee?.companyEmail} />
+    {!detailsOnly && <>
+      <label className="space-y-1.5 text-sm">
+        <span className="font-medium text-foreground">Kewarganegaraan</span>
+        <StyledSelect name="kewarganegaraan" value={citizenship} onChange={setCitizenship} options={[{ value: "WNI", label: "WNI" }, { value: "WNA", label: "WNA" }]} />
+      </label>
+      <label className="space-y-1.5 text-sm">
+        <span className="font-medium text-foreground">Jenis identitas</span>
+        <StyledSelect name="jenis_identitas" value={employee?.identityType ?? (isWna ? "Paspor" : "KTP")} options={[{ value: "KTP", label: "KTP" }, { value: "Paspor", label: "Paspor" }]} />
+      </label>
+      {isWna ? (
+        <FormField label="Nomor paspor" name="nomor_paspor" required defaultValue={employee?.passportNumber} />
+      ) : (
+        <FormField label="NIK" name="nik" required defaultValue={employee?.nik} />
+      )}
+    </>}
+    {!basicOnly && <>
+      <FormField label="Status pernikahan" name="status_pernikahan" required={false} defaultValue={employee?.maritalStatus} />
+      <FormField label="Agama" name="agama" required={false} defaultValue={employee?.religion} />
+      <FormField label="Email pribadi" name="email_pribadi" type="email" required={false} defaultValue={employee?.personalEmail} />
+      <FormField label="Email perusahaan" name="email_perusahaan" type="email" required={false} defaultValue={employee?.companyEmail} />
     </>}
   </>;
 }
