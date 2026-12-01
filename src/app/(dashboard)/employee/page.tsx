@@ -1153,16 +1153,6 @@ export default function EmployeePage() {
                     placeholder="Contoh: Ahmad Fauzi"
                   />
                   <IdentityFields basicOnly />
-                  <FormField
-                    label="Tempat lahir"
-                    name="tempat_lahir"
-                    placeholder="Contoh: Jakarta"
-                  />
-                  <FormField
-                    label="Tanggal lahir"
-                    name="tanggal_lahir"
-                    type="date"
-                  />
                   <label className="space-y-1.5 text-sm">
                     <span className="font-medium text-foreground">Jenis kelamin</span>
                     <select
@@ -1175,6 +1165,16 @@ export default function EmployeePage() {
                       <option>Perempuan</option>
                     </select>
                   </label>
+                  <FormField
+                    label="Tempat lahir"
+                    name="tempat_lahir"
+                    placeholder="Contoh: Jakarta"
+                  />
+                  <FormField
+                    label="Tanggal lahir"
+                    name="tanggal_lahir"
+                    type="date"
+                  />
                   <IdentityFields detailsOnly />
                   <FormField
                     label="Nomor WhatsApp"
@@ -1186,18 +1186,6 @@ export default function EmployeePage() {
                     name="no_tlp"
                     placeholder="Nomor telepon"
                   />
-                  <label className="space-y-1.5 text-sm">
-                    <span className="font-medium text-foreground">Role</span>
-                    <select
-                      name="role"
-                      required
-                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
-                    >
-                      <option>Staff</option>
-                      <option>Manager</option>
-                    </select>
-                  </label>
-                  <AddressFields />
                   <label className="space-y-1.5 text-sm sm:col-span-2">
                     <span className="font-medium text-foreground">Alamat lengkap</span>
                     <textarea
@@ -1208,6 +1196,7 @@ export default function EmployeePage() {
                       className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
                     />
                   </label>
+                  <AddressFields />
                   <fieldset className="space-y-2 sm:col-span-2">
                     <legend className="text-sm font-medium text-foreground">
                       Unit operasional
@@ -1232,6 +1221,17 @@ export default function EmployeePage() {
                       )}
                     </div>
                   </fieldset>
+                  <label className="space-y-1.5 text-sm">
+                    <span className="font-medium text-foreground">Role</span>
+                    <select
+                      name="role"
+                      required
+                      className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30"
+                    >
+                      <option>Staff</option>
+                      <option>Manager</option>
+                    </select>
+                  </label>
                 </div>
               ) : (
                 <div className="space-y-4">
