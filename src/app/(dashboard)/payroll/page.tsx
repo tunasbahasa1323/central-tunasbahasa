@@ -9,15 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const staff = [
-  { id: "EMP-024", name: "Ahmad Fauzi", sector: "Tunas Bahasa", pending: 2450000, tasks: 4, paid: 8250000 },
-  { id: "EMP-021", name: "Diana Putri", sector: "TurkiUp", pending: 1850000, tasks: 3, paid: 6425000 },
-  { id: "EMP-022", name: "Budi Santoso", sector: "Tunas Bahasa", pending: 950000, tasks: 2, paid: 5100000 },
+  { id: "EMP-024", name: "Ahmad Fauzi", sector: "Operasional", pending: 2450000, tasks: 4, paid: 8250000 },
+  { id: "EMP-021", name: "Diana Putri", sector: "Operasional", pending: 1850000, tasks: 3, paid: 6425000 },
+  { id: "EMP-022", name: "Budi Santoso", sector: "Operasional", pending: 950000, tasks: 2, paid: 5100000 },
 ];
 
 const tasks = [
-  { id: "TSK-1048", title: "Pendampingan kelas Bahasa Inggris", sector: "Tunas Bahasa", date: "08 Nov 2026", amount: 850000 },
-  { id: "TSK-1042", title: "Penerjemahan dokumen klien", sector: "TurkiUp", date: "06 Nov 2026", amount: 625000 },
-  { id: "TSK-1037", title: "Survey kebutuhan pelatihan", sector: "Tunas Bahasa", date: "04 Nov 2026", amount: 975000 },
+  { id: "TSK-1048", title: "Pendampingan kelas Bahasa Inggris", sector: "Operasional", date: "08 Nov 2026", amount: 850000 },
+  { id: "TSK-1042", title: "Penerjemahan dokumen klien", sector: "Operasional", date: "06 Nov 2026", amount: 625000 },
+  { id: "TSK-1037", title: "Survey kebutuhan pelatihan", sector: "Operasional", date: "04 Nov 2026", amount: 975000 },
 ];
 
 const formatRupiah = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);

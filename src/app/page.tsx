@@ -40,7 +40,7 @@ export default function LandingPage() {
             </span>
             <span>
               <span className="block text-sm font-bold tracking-tight">Tunas Bahasa</span>
-              <span className="block text-[11px] font-medium text-slate-500">Pusat Les Bahasa Asing</span>
+              <span className="block text-[9px] font-medium text-slate-500">Pusat Les Bahasa Asing</span>
             </span>
           </Link>
           <Link

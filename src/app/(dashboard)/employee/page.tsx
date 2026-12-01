@@ -86,7 +86,6 @@ export default function EmployeePage() {
   );
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("Semua role");
-  const [sector, setSector] = useState("Semua sektor");
   const [status, setStatus] = useState("Semua status");
   const [currentPage, setCurrentPage] = useState(1);
   const [isAddEmployeeOpen, setIsAddEmployeeOpen] = useState(false);
@@ -117,7 +116,7 @@ export default function EmployeePage() {
       }
       const { data, error } = await supabase
         .from("cm_employees")
-        .select("*, cm_user_sectors(sector_id, cm_business_sectors(name))")
+        .select("*")
         .order("created_at", { ascending: false });
       if (cancelled) return;
       if (error) {
@@ -127,12 +126,7 @@ export default function EmployeePage() {
         return;
       }
       const mapped = (data ?? []).map((row, index) => {
-        const sectors = (row.cm_user_sectors ?? [])
-          .map(
-            (relation: { cm_business_sectors?: { name?: string } | null }) =>
-              relation.cm_business_sectors?.name,
-          )
-          .filter(Boolean) as string[];
+        const sectors = ["Operasional"];
         return {
           name: row.nama_lengkap,
           id: formatEmployeeCode(
@@ -193,25 +187,19 @@ export default function EmployeePage() {
         [employee.name, employee.id, ...employee.sectors].some((value) =>
           value.toLowerCase().includes(normalizedQuery),
         );
-      const matchesSector =
-        sector === "Semua sektor" || employee.sectors.includes(sector);
       return (
         matchesQuery &&
         (role === "Semua role" || employee.role === role) &&
-        matchesSector &&
         (status === "Semua status" || employee.status === status)
       );
     });
-  }, [employeeRows, query, role, sector, status]);
+  }, [employeeRows, query, role, status]);
 
   const pageSize = 10;
   const totalPages = Math.max(
     1,
     Math.ceil(filteredEmployees.length / pageSize),
   );
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [employeeRows, query, role, sector, status]);
   const visibleEmployees = filteredEmployees.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
@@ -228,7 +216,7 @@ export default function EmployeePage() {
             Employee
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Kelola data karyawan dan penempatan sektor bisnis.
+            Kelola data karyawan dan penempatan unit operasional.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -315,7 +303,7 @@ export default function EmployeePage() {
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cari nama, ID, atau sektor..."
+                placeholder="Cari nama atau ID..."
                 className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
               />
             </div>
@@ -324,16 +312,6 @@ export default function EmployeePage() {
                 label={role}
                 options={["Semua role", "Staff", "Manager"]}
                 onChange={setRole}
-              />
-              <FilterMenu
-                label={sector}
-                options={[
-                  "Semua sektor",
-                  "Tunas Bahasa",
-                  "TurkiUp",
-                  "Alkapreloved",
-                ]}
-                onChange={setSector}
               />
               <FilterMenu
                 label={status}
@@ -348,7 +326,7 @@ export default function EmployeePage() {
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   <th className="px-6 py-3 font-medium">Karyawan</th>
                   <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">Sektor bisnis</th>
+                  <th className="px-4 py-3 font-medium">Unit operasional</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Tanggal masuk</th>
                   <th className="px-4 py-3">
@@ -414,8 +392,8 @@ export default function EmployeePage() {
                                 +{employee.sectors.length - 1}
                               </span>
                               <div className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 min-w-36 rounded-lg border border-border bg-popover p-2.5 text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
-                                <p className="mb-1.5 text-[11px] font-semibold text-muted-foreground">
-                                  Sektor bisnis
+                                <p className="mb-1.5 text-[9px] font-semibold text-muted-foreground">
+                                  Unit operasional
                                 </p>
                                 <div className="flex flex-col gap-1">
                                   {employee.sectors.map((item) => (
@@ -582,7 +560,7 @@ export default function EmployeePage() {
                     value={selectedEmployee.joinDate}
                   />
                   <DetailItem
-                    label="Business sector"
+                    label="Unit operasional"
                     value={selectedEmployee.sectors.join(", ")}
                   />
                   <DetailItem
@@ -629,9 +607,7 @@ export default function EmployeePage() {
 
                     const formData = new FormData(event.currentTarget);
                     const roleValue = String(formData.get("role") ?? "Staff");
-                    const sectorNames = formData
-                      .getAll("business-sector")
-                      .map(String);
+                    const sectorNames: string[] = [];
                     const nextDivision = roleValue === "Super Admin" || roleValue === "Manager" ? "MG" : "OP";
                     const currentCodeMatch = selectedEmployee.id.match(/^BLB-(\d{6})-(MG|OP)-(\d{3})$/);
                     const yearMonth = currentCodeMatch?.[1] ?? `${new Date().getUTCFullYear()}${String(new Date().getUTCMonth() + 1).padStart(2, "0")}`;
@@ -702,50 +678,6 @@ export default function EmployeePage() {
                       return;
                     }
 
-                    const { data: sectors, error: sectorError } = await supabase
-                      .from("cm_business_sectors")
-                      .select("id, name")
-                      .in("name", sectorNames);
-                    if (sectorError) {
-                      setSaveEmployeeMessage({
-                        type: "error",
-                        text: sectorError.message,
-                      });
-                      setIsSavingEmployee(false);
-                      return;
-                    }
-
-                    const { error: deleteSectorError } = await supabase
-                      .from("cm_user_sectors")
-                      .delete()
-                      .eq("user_id", selectedEmployee.databaseId);
-                    if (deleteSectorError) {
-                      setSaveEmployeeMessage({
-                        type: "error",
-                        text: deleteSectorError.message,
-                      });
-                      setIsSavingEmployee(false);
-                      return;
-                    }
-
-                    if (sectors?.length) {
-                      const { error: relationError } = await supabase
-                        .from("cm_user_sectors")
-                        .insert(
-                          sectors.map((sectorRow) => ({
-                            user_id: selectedEmployee.databaseId,
-                            sector_id: sectorRow.id,
-                          })),
-                        );
-                      if (relationError) {
-                        setSaveEmployeeMessage({
-                          type: "error",
-                          text: relationError.message,
-                        });
-                        setIsSavingEmployee(false);
-                        return;
-                      }
-                    }
 
                     const nextEmployee: Employee = {
                       ...selectedEmployee,
@@ -857,10 +789,10 @@ export default function EmployeePage() {
                   </label>
                   <fieldset className="space-y-2 sm:col-span-2">
                     <legend className="text-sm font-medium text-foreground">
-                      Business sector
+                      Unit operasional
                     </legend>
                     <div className="grid gap-2 sm:grid-cols-3">
-                      {["Tunas Bahasa", "TurkiUp", "Alkapreloved"].map(
+                      {["Operasional"].map(
                         (businessSector) => (
                           <label
                             key={businessSector}
@@ -868,7 +800,7 @@ export default function EmployeePage() {
                           >
                             <input
                               type="checkbox"
-                              name="business-sector"
+                              name="operational-unit"
                               value={businessSector}
                               defaultChecked={selectedEmployee.sectors.includes(
                                 businessSector,
@@ -1008,10 +940,10 @@ export default function EmployeePage() {
               className="mt-5 min-h-0 flex-1 space-y-5 overflow-y-auto pr-2"
               onChange={(event) => {
                 const target = event.target as unknown as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-                if (target.name === "business-sector") {
-                  const values = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input[name="business-sector"]:checked')).map((input) => input.value);
-                  employeeDraftRef.current.delete("business-sector");
-                  values.forEach((value) => employeeDraftRef.current.append("business-sector", value));
+                if (target.name === "operational-unit") {
+                  const values = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input[name="operational-unit"]:checked')).map((input) => input.value);
+                  employeeDraftRef.current.delete("operational-unit");
+                  values.forEach((value) => employeeDraftRef.current.append("operational-unit", value));
                 } else if (target.name) {
                   employeeDraftRef.current.set(target.name, target.value);
                 }
@@ -1029,20 +961,18 @@ export default function EmployeePage() {
 
                 const formData = new FormData(event.currentTarget);
                 for (const [key, value] of employeeDraftRef.current.entries()) {
-                  if (key === "business-sector") continue;
+                  if (key === "operational-unit") continue;
                   formData.set(key, value);
                 }
-                formData.delete("business-sector");
-                employeeDraftRef.current.getAll("business-sector").forEach((value) => formData.append("business-sector", value));
+                formData.delete("operational-unit");
+                employeeDraftRef.current.getAll("operational-unit").forEach((value) => formData.append("operational-unit", value));
                 const fullName = String(
                   formData.get("nama_lengkap") ?? "",
                 ).trim();
                 const nik = String(formData.get("nik") ?? "").trim();
                 const email = String(formData.get("email") ?? "").trim();
                 const roleValue = String(formData.get("role") ?? "Staff");
-                const sectorNames = formData
-                  .getAll("business-sector")
-                  .map(String);
+                const sectorNames = ["Operasional"];
                 const createdAt = new Date().toISOString();
                 const divisionCode = roleValue === "Super Admin" || roleValue === "Manager" ? "MG" : "OP";
                 const yearMonth = `${createdAt.slice(0, 7).replace("-", "")}`;
@@ -1104,37 +1034,6 @@ export default function EmployeePage() {
                   return;
                 }
 
-                const { data: sectors, error: sectorError } = await supabase
-                  .from("cm_business_sectors")
-                  .select("id, name")
-                  .in("name", sectorNames);
-                if (sectorError) {
-                  setSaveEmployeeMessage({
-                    type: "error",
-                    text: sectorError.message,
-                  });
-                  setIsSavingEmployee(false);
-                  return;
-                }
-
-                if (sectors?.length) {
-                  const { error: relationError } = await supabase
-                    .from("cm_user_sectors")
-                    .insert(
-                      sectors.map((sectorRow) => ({
-                        user_id: insertedEmployee.id,
-                        sector_id: sectorRow.id,
-                      })),
-                    );
-                  if (relationError) {
-                    setSaveEmployeeMessage({
-                      type: "error",
-                      text: relationError.message,
-                    });
-                    setIsSavingEmployee(false);
-                    return;
-                  }
-                }
 
                 const displayRole =
                   roleValue === "Manager" ? "Manager" : "Staff";
@@ -1263,10 +1162,10 @@ export default function EmployeePage() {
                   </label>
                   <fieldset className="space-y-2 sm:col-span-2">
                     <legend className="text-sm font-medium text-foreground">
-                      Business sector
+                      Unit operasional
                     </legend>
                     <div className="grid gap-2 sm:grid-cols-3">
-                      {["Tunas Bahasa", "TurkiUp", "Alkapreloved"].map(
+                      {["Operasional"].map(
                         (sector) => (
                           <label
                             key={sector}
@@ -1274,7 +1173,7 @@ export default function EmployeePage() {
                           >
                             <input
                               type="checkbox"
-                              name="business-sector"
+                              name="operational-unit"
                               value={sector}
                               defaultChecked={sector === "Tunas Bahasa"}
                               className="h-4 w-4 accent-primary"

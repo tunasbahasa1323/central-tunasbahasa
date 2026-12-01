@@ -42,11 +42,11 @@ const stats = [
     icon: Users,
   },
   {
-    title: "Sektor aktif",
-    value: "3",
+    title: "Unit operasional",
+    value: "1",
     change: "0",
     trend: "neutral" as const,
-    description: "dari 3 total",
+    description: "unit aktif",
     icon: Building2,
   },
   {
@@ -171,7 +171,7 @@ export default function DashboardPage() {
           Dashboard
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Ringkasan data karyawan dan sektor bisnis Tunas Bahasa
+          Ringkasan data karyawan dan operasional organisasi
         </p>
       </div>
 
@@ -224,7 +224,7 @@ export default function DashboardPage() {
             <CardTitle className="text-base font-semibold">
               Financial Activity
             </CardTitle>
-            <CardDescription>Pendapatan per sektor bisnis</CardDescription>
+            <CardDescription>Ringkasan pendapatan operasional</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <DropdownMenu>
@@ -281,7 +281,7 @@ export default function DashboardPage() {
                   <tr className="border-t text-left text-muted-foreground">
                     <th className="px-6 py-3 font-medium">Nama</th>
                     <th className="px-6 py-3 font-medium">Role</th>
-                    <th className="px-6 py-3 font-medium">Sektor</th>
+                    <th className="px-6 py-3 font-medium">Unit</th>
                     <th className="px-6 py-3 font-medium">Tanggal masuk</th>
                     <th className="px-6 py-3 font-medium sr-only">Aksi</th>
                   </tr>
@@ -352,7 +352,7 @@ export default function DashboardPage() {
               <CardTitle className="text-base font-semibold">
                 Distribusi karyawan
               </CardTitle>
-              <CardDescription>Per sektor bisnis</CardDescription>
+              <CardDescription>Per unit operasional</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {sectorDistribution.map((sector) => {
@@ -380,7 +380,7 @@ export default function DashboardPage() {
               })}
               <Separator className="my-2" />
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total penempatan</span>
+                <span className="text-muted-foreground">Total penempatan unit</span>
                 <span className="font-semibold text-foreground">
                   {totalDistribution}
                 </span>

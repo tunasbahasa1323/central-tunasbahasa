@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   Bell,
   Search,
@@ -21,6 +22,13 @@ interface HeaderProps {
 }
 
 export function Header({ onMobileMenuToggle }: HeaderProps) {
+  const router = useRouter();
+
+  function handleLogout() {
+    window.sessionStorage.removeItem("central_management_session");
+    router.replace("/login");
+  }
+
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
       {/* Left: Mobile menu + Search */}
@@ -48,7 +56,7 @@ export function Header({ onMobileMenuToggle }: HeaderProps) {
           className="relative text-muted-foreground hover:text-foreground"
         >
           <Bell className="h-5 w-5" />
-          <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[10px] bg-accent text-accent-foreground">
+          <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[8px] bg-accent text-accent-foreground">
             3
           </Badge>
         </Button>
@@ -75,7 +83,10 @@ export function Header({ onMobileMenuToggle }: HeaderProps) {
             <DropdownMenuItem>Profil saya</DropdownMenuItem>
             <DropdownMenuItem>Pengaturan</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">
+            <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={handleLogout}
+                        >
               Keluar
             </DropdownMenuItem>
           </DropdownMenuContent>

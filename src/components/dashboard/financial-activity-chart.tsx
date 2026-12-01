@@ -13,36 +13,34 @@ import {
 } from "recharts";
 
 const monthlyData = [
-  { month: "Jan 25", tunasBahasa: 12800, turkiUp: 7600, alkapreloved: 5600 },
-  { month: "Feb 25", tunasBahasa: 13400, turkiUp: 8100, alkapreloved: 5900 },
-  { month: "Mar 25", tunasBahasa: 14100, turkiUp: 8500, alkapreloved: 6200 },
-  { month: "Apr 25", tunasBahasa: 13800, turkiUp: 8800, alkapreloved: 6500 },
-  { month: "Mei 25", tunasBahasa: 14900, turkiUp: 9100, alkapreloved: 6800 },
-  { month: "Jun 25", tunasBahasa: 15300, turkiUp: 9400, alkapreloved: 7100 },
-  { month: "Jul 25", tunasBahasa: 15800, turkiUp: 9700, alkapreloved: 7300 },
-  { month: "Aug 25", tunasBahasa: 16100, turkiUp: 10100, alkapreloved: 7500 },
-  { month: "Sep 25", tunasBahasa: 16800, turkiUp: 10500, alkapreloved: 7800 },
-  { month: "Okt 25", tunasBahasa: 17100, turkiUp: 10800, alkapreloved: 8000 },
-  { month: "Nov 25", tunasBahasa: 17800, turkiUp: 11200, alkapreloved: 8200 },
-  { month: "Des 25", tunasBahasa: 18500, turkiUp: 11800, alkapreloved: 8600 },
-  { month: "Des", tunasBahasa: 16200, turkiUp: 9800, alkapreloved: 7200 },
-  { month: "Jan", tunasBahasa: 17400, turkiUp: 10600, alkapreloved: 7600 },
-  { month: "Feb", tunasBahasa: 18100, turkiUp: 11400, alkapreloved: 8100 },
-  { month: "Mar", tunasBahasa: 17600, turkiUp: 11800, alkapreloved: 7900 },
-  { month: "Apr", tunasBahasa: 19200, turkiUp: 12100, alkapreloved: 8300 },
-  { month: "Mei", tunasBahasa: 18500, turkiUp: 12200, alkapreloved: 8400 },
-  { month: "Jun", tunasBahasa: 21000, turkiUp: 14800, alkapreloved: 9100 },
-  { month: "Jul", tunasBahasa: 19800, turkiUp: 16500, alkapreloved: 11200 },
-  { month: "Aug", tunasBahasa: 24300, turkiUp: 15200, alkapreloved: 13800 },
-  { month: "Sep", tunasBahasa: 27100, turkiUp: 19400, alkapreloved: 14500 },
-  { month: "Okt", tunasBahasa: 29800, turkiUp: 22100, alkapreloved: 16200 },
-  { month: "Nov", tunasBahasa: 32400, turkiUp: 24600, alkapreloved: 18100 },
+  { month: "Jan 25", coreOperations: 12800 },
+  { month: "Feb 25", coreOperations: 13400 },
+  { month: "Mar 25", coreOperations: 14100 },
+  { month: "Apr 25", coreOperations: 13800 },
+  { month: "Mei 25", coreOperations: 14900 },
+  { month: "Jun 25", coreOperations: 15300 },
+  { month: "Jul 25", coreOperations: 15800 },
+  { month: "Aug 25", coreOperations: 16100 },
+  { month: "Sep 25", coreOperations: 16800 },
+  { month: "Okt 25", coreOperations: 17100 },
+  { month: "Nov 25", coreOperations: 17800 },
+  { month: "Des 25", coreOperations: 18500 },
+  { month: "Des", coreOperations: 16200 },
+  { month: "Jan", coreOperations: 17400 },
+  { month: "Feb", coreOperations: 18100 },
+  { month: "Mar", coreOperations: 17600 },
+  { month: "Apr", coreOperations: 19200 },
+  { month: "Mei", coreOperations: 18500 },
+  { month: "Jun", coreOperations: 21000 },
+  { month: "Jul", coreOperations: 19800 },
+  { month: "Aug", coreOperations: 24300 },
+  { month: "Sep", coreOperations: 27100 },
+  { month: "Okt", coreOperations: 29800 },
+  { month: "Nov", coreOperations: 32400 },
 ];
 
 const lines = [
-  { dataKey: "tunasBahasa", name: "Tunas Bahasa", color: "#3b82f6" },
-  { dataKey: "turkiUp", name: "TurkiUp", color: "#10b981" },
-  { dataKey: "alkapreloved", name: "Alkapreloved", color: "#f59e0b" },
+  { dataKey: "coreOperations", name: "Operasional", color: "#3b82f6" },
 ];
 
 function formatCurrency(value: number) {
@@ -137,7 +135,7 @@ export function FinancialActivityChart({ range }: { range: string }) {
               <p className="mt-1 text-sm font-semibold text-foreground">
                 {formatFullCurrency(sector.total)}
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[9px] text-muted-foreground">
                 {Math.round((sector.total / totalRevenue) * 100)}% dari total
               </p>
             </div>

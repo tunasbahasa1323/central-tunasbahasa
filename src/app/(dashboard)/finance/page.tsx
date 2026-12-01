@@ -1,24 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Plus, Receipt, Search, TrendingUp, WalletCards } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/lib/supabase/client";
+import { useState } from "react";
+import { BarChart3, TrendingUp, WalletCards } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
-const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
-type Order = { id: string; order_code: string; customer_name: string; status: string; dp: number; created_at: string; tu_order_items: { amount: number; quantity: number; discount: number }[] };
-type Cost = { id: string; order_id: string; description: string; cost_type: string; amount: number; vendor_or_staff: string; incurred_at: string };
+const metrics = [
+  { label: "Pendapatan operasional", value: "Rp 32.400.000", icon: BarChart3 },
+  { label: "Pembayaran diterima", value: "Rp 24.600.000", icon: WalletCards },
+  { label: "Profit kotor", value: "Rp 18.100.000", icon: TrendingUp },
+];
 
 export default function FinancePage() {
-  const [orders, setOrders] = useState<Order[]>([]); const [costs, setCosts] = useState<Cost[]>([]); const [query, setQuery] = useState(""); const [isAdding, setIsAdding] = useState(false); const [message, setMessage] = useState(""); const [form, setForm] = useState({ orderId: "", description: "", costType: "operational", amount: "", vendor: "" });
-  async function load() { const [orderResult, costResult] = await Promise.all([supabase.from("tu_orders").select("id, order_code, customer_name, status, dp, created_at, tu_order_items(amount, quantity, discount)").order("created_at", { ascending: false }), supabase.from("tu_order_costs").select("id, order_id, description, cost_type, amount, vendor_or_staff, incurred_at").order("incurred_at", { ascending: false })]); if (orderResult.error) { setMessage(orderResult.error.message); return; } setOrders((orderResult.data ?? []) as Order[]); if (!costResult.error) setCosts((costResult.data ?? []) as Cost[]); }
-  useEffect(() => { void load(); }, []);
-  const rows = useMemo(() => orders.filter((order) => `${order.order_code} ${order.customer_name}`.toLowerCase().includes(query.toLowerCase())).map((order) => { const revenue = order.tu_order_items.reduce((sum, item) => sum + Math.max(0, item.amount * item.quantity - item.discount), 0); const cost = costs.filter((item) => item.order_id === order.id).reduce((sum, item) => sum + item.amount, 0); return { order, revenue, cost, profit: revenue - cost }; }), [orders, costs, query]);
-  const totals = rows.reduce((all, row) => ({ revenue: all.revenue + row.revenue, paid: all.paid + row.order.dp, cost: all.cost + row.cost, profit: all.profit + row.profit }), { revenue: 0, paid: 0, cost: 0, profit: 0 });
-  async function addCost() { const amount = Number(form.amount.replace(/\D/g, "")); if (!form.orderId || !form.description.trim() || !amount) return; const result = await supabase.from("tu_order_costs").insert({ order_id: form.orderId, description: form.description.trim(), cost_type: form.costType, amount, vendor_or_staff: form.vendor.trim() }); if (result.error) { setMessage(result.error.message); return; } setMessage("Cost order berhasil disimpan."); setForm({ orderId: "", description: "", costType: "operational", amount: "", vendor: "" }); setIsAdding(false); await load(); window.setTimeout(() => setMessage(""), 3500); }
-  return <div className="space-y-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="mb-1 text-sm font-medium text-primary">Operasional bisnis</p><h1 className="text-2xl font-semibold tracking-tight">Keuangan</h1><p className="mt-1 text-sm text-muted-foreground">Pantau pendapatan, pembayaran, cost, dan profit setiap order TurkiUp.</p></div><Button onClick={() => setIsAdding(true)}><Plus className="mr-2 h-4 w-4" />Tambah Cost Order</Button></div>{message && <p className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{message}</p>}<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[{ label: "Nilai Order", value: totals.revenue, icon: BarChart3 }, { label: "Pembayaran Masuk", value: totals.paid, icon: WalletCards }, { label: "Total Cost", value: totals.cost, icon: Receipt }, { label: "Profit Kotor", value: totals.profit, icon: TrendingUp }].map((item) => <Card key={item.label}><CardContent className="p-5"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">{item.label}</p><p className="mt-2 text-xl font-semibold">{money(item.value)}</p></div><item.icon className="h-6 w-6 text-primary" /></div></CardContent></Card>)}</div><Card><CardHeader><CardTitle>Cost & Profit per Order</CardTitle><div className="relative max-w-sm"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={query} onChange={(event) => setQuery(event.target.value)} className="h-9 w-full rounded-md border bg-background pl-9 pr-3 text-sm" placeholder="Cari nomor order atau customer..." /></div></CardHeader><CardContent><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="px-3 py-3">Order</th><th className="px-3 py-3">Customer</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Nilai Order</th><th className="px-3 py-3">Dibayar</th><th className="px-3 py-3">Cost</th><th className="px-3 py-3">Profit</th></tr></thead><tbody>{rows.map((row) => <tr key={row.order.id} className="border-b last:border-0"><td className="px-3 py-3 font-mono text-xs">{row.order.order_code}</td><td className="px-3 py-3">{row.order.customer_name}</td><td className="px-3 py-3"><Badge variant="outline">{row.order.status}</Badge></td><td className="px-3 py-3">{money(row.revenue)}</td><td className="px-3 py-3 text-emerald-600">{money(row.order.dp)}</td><td className="px-3 py-3 text-rose-600">{money(row.cost)}</td><td className={`px-3 py-3 font-semibold ${row.profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{money(row.profit)}</td></tr>)}</tbody></table>{!rows.length && <p className="py-8 text-center text-sm text-muted-foreground">Belum ada data order.</p>}</div></CardContent></Card>{isAdding && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"><Card className="w-full max-w-md"><CardHeader><CardTitle>Tambah Cost Order</CardTitle></CardHeader><CardContent className="space-y-3"><select value={form.orderId} onChange={(event) => setForm({ ...form, orderId: event.target.value })} className="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Pilih order</option>{orders.map((order) => <option key={order.id} value={order.id}>{order.order_code} · {order.customer_name}</option>)}</select><input value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Deskripsi cost" className="h-10 w-full rounded-md border bg-background px-3 text-sm" /><select value={form.costType} onChange={(event) => setForm({ ...form, costType: event.target.value })} className="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="operational">Operasional</option><option value="staff">Staff</option><option value="vendor">Vendor</option><option value="document">Dokumen</option></select><input value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="Nominal" inputMode="numeric" className="h-10 w-full rounded-md border bg-background px-3 text-sm" /><input value={form.vendor} onChange={(event) => setForm({ ...form, vendor: event.target.value })} placeholder="Nama staff/vendor (opsional)" className="h-10 w-full rounded-md border bg-background px-3 text-sm" /><div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setIsAdding(false)}>Batal</Button><Button onClick={() => void addCost()} disabled={!form.orderId || !form.description || !form.amount}>Simpan Cost</Button></div></CardContent></Card></div>}</div>;
+  const [range, setRange] = useState("6 bulan");
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mb-1 text-sm font-medium text-primary">Operasional</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Keuangan</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Pantau ringkasan pendapatan dan arus kas operasional.</p>
+        </div>
+        <select value={range} onChange={(event) => setRange(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+          <option>3 bulan</option>
+          <option>6 bulan</option>
+          <option>1 tahun</option>
+        </select>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {metrics.map(({ label, value, icon: Icon }) => (
+          <Card key={label}><CardContent className="p-5"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-xl font-semibold">{value}</p></div><Icon className="h-6 w-6 text-primary" /></div></CardContent></Card>
+        ))}
+      </div>
+      <Card><CardContent className="p-6"><h2 className="text-base font-semibold">Aktivitas keuangan</h2><p className="mt-1 text-sm text-muted-foreground">Ringkasan periode {range.toLowerCase()} akan ditampilkan di sini.</p><div className="mt-6 h-32 rounded-lg bg-muted/40" /></CardContent></Card>
+    </div>
+  );
 }
-
-
