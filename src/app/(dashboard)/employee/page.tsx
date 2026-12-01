@@ -1423,10 +1423,6 @@ function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { 
         <span className="font-medium text-foreground">Kewarganegaraan</span>
         <StyledSelect name="kewarganegaraan" value={citizenship} onChange={setCitizenship} options={[{ value: "WNI", label: "WNI" }, { value: "WNA", label: "WNA" }]} />
       </label>
-      <label className="space-y-1.5 text-sm">
-        <span className="font-medium text-foreground">Jenis identitas</span>
-        <StyledSelect name="jenis_identitas" value={employee?.identityType ?? (isWna ? "Paspor" : "KTP")} options={[{ value: "KTP", label: "KTP" }, { value: "Paspor", label: "Paspor" }]} />
-      </label>
       {isWna ? (
         <FormField label="Nomor paspor" name="nomor_paspor" required defaultValue={employee?.passportNumber} />
       ) : (
