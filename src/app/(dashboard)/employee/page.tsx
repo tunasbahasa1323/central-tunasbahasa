@@ -76,6 +76,8 @@ type Employee = {
 const roleStyles: Record<string, string> = {
   Staff: "bg-blue-100 text-blue-700 border-blue-200",
   Manager: "bg-amber-100 text-amber-700 border-amber-200",
+  CEO: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  COO: "bg-violet-100 text-violet-700 border-violet-200",
   "Super Admin": "bg-indigo-100 text-indigo-700 border-indigo-200",
 };
 
@@ -176,11 +178,15 @@ export default function EmployeePage() {
           ),
           databaseId: row.id,
           role:
-            row.role === "superadmin"
-              ? "Super Admin"
-              : row.role === "manager"
-                ? "Manager"
-                : "Staff",
+            row.role === "ceo"
+              ? "CEO"
+              : row.role === "coo"
+                ? "COO"
+                : row.role === "superadmin"
+                  ? "Super Admin"
+                  : row.role === "manager"
+                    ? "Manager"
+                    : "Staff",
           sectors,
           status: row.is_active ? "Aktif" : "Tidak aktif",
           joinDate: new Intl.DateTimeFormat("id-ID", {
@@ -365,7 +371,7 @@ export default function EmployeePage() {
             <div className="flex flex-wrap gap-2">
               <FilterMenu
                 label={role}
-                options={["Semua role", "Staff", "Manager"]}
+                options={["Semua role", "Staff", "Manager", "CEO", "COO"]}
                 onChange={setRole}
               />
               <FilterMenu
@@ -381,7 +387,6 @@ export default function EmployeePage() {
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   <th className="px-6 py-3 font-medium">Karyawan</th>
                   <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">Unit operasional</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Tanggal masuk</th>
                   <th className="px-4 py-3">
@@ -393,7 +398,7 @@ export default function EmployeePage() {
                 {visibleEmployees.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={5}
                       className="px-6 py-12 text-center text-sm text-muted-foreground"
                     >
                       {isLoadingEmployees
@@ -432,35 +437,6 @@ export default function EmployeePage() {
                         >
                           {employee.role}
                         </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div
-                          className="group relative flex w-fit items-center gap-1.5"
-                          title={employee.sectors.join(", ")}
-                        >
-                          <Badge variant="secondary" className="font-normal">
-                            {employee.sectors[0]}
-                          </Badge>
-                          {employee.sectors.length > 1 && (
-                            <>
-                              <span className="text-xs font-medium text-muted-foreground">
-                                +{employee.sectors.length - 1}
-                              </span>
-                              <div className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 min-w-36 rounded-lg border border-border bg-popover p-2.5 text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
-                                <p className="mb-1.5 text-[9px] font-semibold text-muted-foreground">
-                                  Unit operasional
-                                </p>
-                                <div className="flex flex-col gap-1">
-                                  {employee.sectors.map((item) => (
-                                    <span key={item} className="text-xs">
-                                      {item}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            </>
-                          )}
-                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <span
@@ -601,7 +577,6 @@ export default function EmployeePage() {
                   <DetailItem label="Kelurahan/Desa" value={selectedEmployee.village} />
                   <DetailItem label="RT/RW" value={selectedEmployee.rtRw} />
                   <DetailItem label="Kode pos" value={selectedEmployee.postalCode} />
-                  <DetailItem label="Unit operasional" value={selectedEmployee.sectors.join(", ")} />
                   <DetailItem label="Role" value={selectedEmployee.role} />
                   <DetailItem label="Status" value={selectedEmployee.status} />
                   <DetailItem label="Dokumen" value={selectedEmployee.ktpDocument ? "Tersedia" : "Belum ada"} />
@@ -641,8 +616,7 @@ export default function EmployeePage() {
                       return;
                     }
                     const roleValue = String(formData.get("role") ?? "Staff");
-                    const sectorNames: string[] = [];
-                    const nextDivision = roleValue === "Super Admin" || roleValue === "Manager" ? "MG" : "OP";
+                    const nextDivision = roleValue === "Super Admin" || roleValue === "Manager" || roleValue === "CEO" || roleValue === "COO" ? "MG" : "OP";
                     const currentCodeMatch = selectedEmployee.id.match(/^BLB-(\d{6})-(MG|OP)-(\d{3})$/);
                     const yearMonth = currentCodeMatch?.[1] ?? `${new Date().getUTCFullYear()}${String(new Date().getUTCMonth() + 1).padStart(2, "0")}`;
                     const { data: existingCodes, error: codeError } = await supabase
@@ -702,7 +676,11 @@ export default function EmployeePage() {
                           ? "superadmin"
                           : roleValue === "Manager"
                             ? "manager"
-                            : "staff",
+                            : roleValue === "CEO"
+                              ? "ceo"
+                              : roleValue === "COO"
+                                ? "coo"
+                                : "staff",
                       nama_bank:
                         String(formData.get("nama_bank") ?? "") || null,
                       nomor_rekening:
@@ -736,7 +714,7 @@ export default function EmployeePage() {
                       name: updates.nama_lengkap,
                       id: nextEmployeeCode || selectedEmployee.id,
                       role: roleValue,
-                      sectors: sectorNames,
+                      sectors: selectedEmployee.sectors,
                       nik: updates.nik ?? undefined,
                       email: updates.email ?? undefined,
                       whatsapp: updates.no_wa ?? undefined,
@@ -785,33 +763,7 @@ export default function EmployeePage() {
                     <span className={FIELD_LABEL_CLASS}>Alamat lengkap</span>
                     <textarea name="alamat" defaultValue={selectedEmployee.address} rows={3} className={FIELD_TEXTAREA_CLASS} />
                   </label>
-                  <fieldset className="space-y-2 sm:col-span-2">
-                    <legend className="text-sm font-medium text-foreground">
-                      Unit operasional
-                    </legend>
-                    <div className="grid gap-2 sm:grid-cols-3">
-                      {["Operasional"].map(
-                        (businessSector) => (
-                          <label
-                            key={businessSector}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 py-2.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                          >
-                            <input
-                              type="checkbox"
-                              name="operational-unit"
-                              value={businessSector}
-                              defaultChecked={selectedEmployee.sectors.includes(
-                                businessSector,
-                              )}
-                              className="h-4 w-4 accent-primary"
-                            />
-                            <span>{businessSector}</span>
-                          </label>
-                        ),
-                      )}
-                    </div>
-                  </fieldset>
-                  <RoleField defaultValue={selectedEmployee.role} options={["Staff", "Manager", "Super Admin"]} />
+                  <RoleField defaultValue={selectedEmployee.role} options={["Staff", "Manager", "CEO", "COO", "Super Admin"]} />
                   <FileFields employee={selectedEmployee} />
                   <div className="sm:col-span-2 border-t border-border pt-4">
                     <p className="mb-3 font-medium">Data rekening</p>
@@ -847,7 +799,7 @@ export default function EmployeePage() {
                     password default.
                   </p>
                   <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                    Password default: <strong>Tuba2023</strong>
+                    Password default: <strong>Tuba20230110</strong>
                   </div>
                 </div>
               )}
@@ -883,12 +835,27 @@ export default function EmployeePage() {
                 )}
                 {employeeAction === "reset" && (
                   <Button
-                    onClick={() => {
+                    disabled={isSavingEmployee}
+                    onClick={async () => {
+                      if (!isSupabaseConfigured || !selectedEmployee.databaseId) {
+                        setSaveEmployeeMessage({ type: "error", text: "Data karyawan tidak memiliki ID database yang valid." });
+                        return;
+                      }
+                      setIsSavingEmployee(true);
+                      setSaveEmployeeMessage(null);
+                      const { error: resetError } = await supabase.from("cm_employees").update({ password: "Tuba20230110" }).eq("id", selectedEmployee.databaseId);
+                      if (resetError) {
+                        setSaveEmployeeMessage({ type: "error", text: `Reset password gagal: ${resetError.message}` });
+                        setIsSavingEmployee(false);
+                        return;
+                      }
+                      setSaveEmployeeMessage({ type: "success", text: "Password berhasil direset ke Tuba20230110." });
+                      setIsSavingEmployee(false);
                       setEmployeeAction(null);
                       setSelectedEmployee(null);
                     }}
                   >
-                    Reset password
+                    {isSavingEmployee ? "Mereset..." : "Reset password"}
                   </Button>
                 )}
               </div>
@@ -940,11 +907,7 @@ export default function EmployeePage() {
               className="mt-5 min-h-0 flex-1 space-y-5 overflow-y-auto pr-2"
               onChange={(event) => {
                 const target = event.target as unknown as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-                if (target.name === "operational-unit") {
-                  const values = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input[name="operational-unit"]:checked')).map((input) => input.value);
-                  employeeDraftRef.current.delete("operational-unit");
-                  values.forEach((value) => employeeDraftRef.current.append("operational-unit", value));
-                } else if (target.name && target.type !== "file") {
+                if (target.name && target.type !== "file") {
                   employeeDraftRef.current.set(target.name, target.value);
                 }
               }}
@@ -961,11 +924,8 @@ export default function EmployeePage() {
 
                 const formData = new FormData(event.currentTarget);
                 for (const [key, value] of employeeDraftRef.current.entries()) {
-                  if (key === "operational-unit") continue;
                   formData.set(key, value);
                 }
-                formData.delete("operational-unit");
-                employeeDraftRef.current.getAll("operational-unit").forEach((value) => formData.append("operational-unit", value));
                 try {
                   const ktpUrl = await uploadEmployeeFile(formData.get("dokumen_ktp") as File | null, "/api/cloudinary/upload");
                   const profileUrl = await uploadEmployeeFile(formData.get("foto_profil") as File | null, "/api/cloudinary/profile");
@@ -981,9 +941,9 @@ export default function EmployeePage() {
                 const nik = String(formData.get("nik") ?? "").trim();
                 const email = String(formData.get("email") ?? "").trim();
                 const roleValue = String(formData.get("role") ?? "Staff");
-                const sectorNames = ["Operasional"];
+                const sectorNames = selectedEmployee?.sectors ?? [];
                 const createdAt = new Date().toISOString();
-                const divisionCode = roleValue === "Super Admin" || roleValue === "Manager" ? "MG" : "OP";
+                const divisionCode = roleValue === "Super Admin" || roleValue === "Manager" || roleValue === "CEO" || roleValue === "COO" ? "MG" : "OP";
                 const yearMonth = `${createdAt.slice(0, 7).replace("-", "")}`;
                 const { data: existingCodes, error: codeError } = await supabase
                   .from("cm_employees")
@@ -1030,7 +990,7 @@ export default function EmployeePage() {
                       jenis_kelamin:
                         String(formData.get("jenis_kelamin") ?? "") || null,
                       alamat: String(formData.get("alamat") ?? "") || null,
-                      role: roleValue === "Manager" ? "manager" : "staff",
+                      role: roleValue === "Manager" ? "manager" : roleValue === "CEO" ? "ceo" : roleValue === "COO" ? "coo" : "staff",
                       nama_bank:
                         String(formData.get("nama_bank") ?? "") || null,
                       nomor_rekening:
@@ -1056,7 +1016,7 @@ export default function EmployeePage() {
 
 
                 const displayRole =
-                  roleValue === "Manager" ? "Manager" : "Staff";
+                  roleValue === "Manager" ? "Manager" : roleValue === "CEO" ? "CEO" : roleValue === "COO" ? "COO" : "Staff";
                 setEmployeeRows((currentRows) => sortEmployeesByCode([
                   {
                     name: fullName,
@@ -1148,31 +1108,7 @@ export default function EmployeePage() {
                     />
                   </label>
                   <AddressFields />
-                  <fieldset className="space-y-2 sm:col-span-2">
-                    <legend className="text-sm font-medium text-foreground">
-                      Unit operasional
-                    </legend>
-                    <div className="grid gap-2 sm:grid-cols-3">
-                      {["Operasional"].map(
-                        (sector) => (
-                          <label
-                            key={sector}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 py-2.5 text-sm transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                          >
-                            <input
-                              type="checkbox"
-                              name="operational-unit"
-                              value={sector}
-                              defaultChecked={sector === "Tunas Bahasa"}
-                              className="h-4 w-4 accent-primary"
-                            />{" "}
-                            <span>{sector}</span>
-                          </label>
-                        ),
-                      )}
-                    </div>
-                  </fieldset>
-                  <RoleField options={["Staff", "Manager"]} />
+                  <RoleField options={["Staff", "Manager", "CEO", "COO"]} />
                 </div>
               ) : (
                 <div className="space-y-4">
