@@ -717,7 +717,9 @@ export default function EmployeePage() {
                     const { error: employeeError } = await supabase
                       .from("cm_employees")
                       .update(updates)
-                      .eq("id", selectedEmployee.databaseId);
+                      .eq("id", selectedEmployee.databaseId)
+                      .select("id")
+                      .single();
                     if (employeeError) {
                       setSaveEmployeeMessage({
                         type: "error",
@@ -1268,7 +1270,7 @@ function SearchableSelect({
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const selected = options.find((option) => option.value === value);
+  const selected = options.find((option) => option.value === value || option.label === value);
   const filtered = options.filter((option) =>
     option.label.toLowerCase().includes(query.toLowerCase().trim()),
   );
@@ -1392,6 +1394,8 @@ function GenderField({ defaultValue = "" }: { defaultValue?: string }) {
 
 function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { employee?: Employee; basicOnly?: boolean; detailsOnly?: boolean }) {
   const [citizenship, setCitizenship] = useState(employee?.citizenship ?? "WNI");
+  const [maritalStatus, setMaritalStatus] = useState(employee?.maritalStatus ?? "");
+  const [religion, setReligion] = useState(employee?.religion ?? "");
   const isWna = citizenship === "WNA";
 
   return <>
@@ -1407,8 +1411,24 @@ function IdentityFields({ employee, basicOnly = false, detailsOnly = false }: { 
       )}
     </>}
     {!basicOnly && <>
-      <FormField label="Status pernikahan" name="status_pernikahan" required={false} defaultValue={employee?.maritalStatus} />
-      <FormField label="Agama" name="agama" required={false} defaultValue={employee?.religion} />
+      <label className="space-y-1.5 text-sm">
+        <span className={FIELD_LABEL_CLASS}>Status pernikahan</span>
+        <StyledSelect
+          name="status_pernikahan"
+          value={maritalStatus}
+          onChange={setMaritalStatus}
+          options={["Belum menikah", "Menikah", "Cerai hidup", "Cerai mati"].map((value) => ({ value, label: value }))}
+        />
+      </label>
+      <label className="space-y-1.5 text-sm">
+        <span className={FIELD_LABEL_CLASS}>Agama</span>
+        <StyledSelect
+          name="agama"
+          value={religion}
+          onChange={setReligion}
+          options={["Islam", "Kristen Protestan", "Katolik", "Hindu", "Buddha", "Konghucu", "Lainnya"].map((value) => ({ value, label: value }))}
+        />
+      </label>
       <FormField label="Email pribadi" name="email_pribadi" type="email" required={false} defaultValue={employee?.personalEmail} />
       <FormField label="Email perusahaan" name="email_perusahaan" type="email" required={false} defaultValue={employee?.companyEmail} />
     </>}
