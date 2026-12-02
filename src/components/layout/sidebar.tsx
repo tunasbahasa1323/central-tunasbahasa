@@ -36,7 +36,7 @@ const navigation: NavGroup[] = [
   {
     label: "General",
     items: [
-      { name: "Dashboard", href: "/", icon: LayoutDashboard },
+      { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { name: "Employee", href: "/employee", icon: Users },
       { name: "Payroll", href: "/payroll", icon: Wallet },
       { name: "Finance", href: "/finance", icon: TrendingUp },
@@ -93,11 +93,9 @@ export function Sidebar({ collapsed, onToggle, embedded = false }: SidebarProps)
             <div className="space-y-1">
               {group.items.map((item) => {
                 const isFinance = item.name === "Finance";
-                const isActive = item.href === "/"
-                  ? pathname === "/"
-                  : isFinance
-                    ? pathname.startsWith("/finance")
-                    : pathname.startsWith(item.href);
+                const isActive = isFinance
+                  ? pathname.startsWith("/finance")
+                  : pathname.startsWith(item.href);
 
                 const linkContent = (
                   <Link
