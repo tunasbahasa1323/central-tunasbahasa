@@ -8,6 +8,9 @@ import {
   Users,
   Wallet,
   TrendingUp,
+  BookOpen,
+  ChartNoAxesCombined,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   type LucideIcon,
@@ -40,6 +43,28 @@ const navigation: NavGroup[] = [
       { name: "Employee", href: "/employee", icon: Users },
       { name: "Payroll", href: "/payroll", icon: Wallet },
       { name: "Finance", href: "/finance", icon: TrendingUp },
+    ],
+  },
+  {
+    label: "",
+    items: [
+      {
+        name: "Customer Intelligence",
+        href: "/customer-directory",
+        icon: ChartNoAxesCombined,
+        children: [
+          {
+            name: "Customer Directory",
+            href: "/customer-directory",
+            icon: BookOpen,
+          },
+          {
+            name: "Customer Insights",
+            href: "/customer-insights",
+            icon: ChartNoAxesCombined,
+          },
+        ],
+      },
     ],
   },
 ];
@@ -84,7 +109,7 @@ export function Sidebar({ collapsed, onToggle, embedded = false }: SidebarProps)
       <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-4">
         {navigation.map((group) => (
           <div key={group.label} className="mb-4">
-            {!collapsed && (
+            {!collapsed && group.label && (
               <p className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-wider text-sidebar-foreground/40">
                 {group.label}
               </p>
@@ -93,9 +118,12 @@ export function Sidebar({ collapsed, onToggle, embedded = false }: SidebarProps)
             <div className="space-y-1">
               {group.items.map((item) => {
                 const isFinance = item.name === "Finance";
+                const hasChildren = Boolean(item.children?.length);
                 const isActive = isFinance
                   ? pathname.startsWith("/finance")
-                  : pathname.startsWith(item.href);
+                  : hasChildren
+                    ? item.children?.some((child) => pathname.startsWith(child.href ?? "")) ?? false
+                    : pathname.startsWith(item.href ?? "");
 
                 const linkContent = (
                   <Link
@@ -109,6 +137,7 @@ export function Sidebar({ collapsed, onToggle, embedded = false }: SidebarProps)
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
                     {!collapsed && <span className="truncate">{item.name}</span>}
+                    {!collapsed && hasChildren && <ChevronDown className="ml-auto h-4 w-4" />}
                   </Link>
                 );
 
@@ -123,7 +152,32 @@ export function Sidebar({ collapsed, onToggle, embedded = false }: SidebarProps)
                   );
                 }
 
-                return <div key={item.name}>{linkContent}</div>;
+                return (
+                  <div key={item.name}>
+                    {linkContent}
+                    {hasChildren && isActive && (
+                      <div className="ml-8 mt-1 space-y-1 border-l border-sidebar-border pl-2">
+                        {item.children?.map((child) => {
+                          const childActive = pathname.startsWith(child.href ?? "");
+                          return (
+                            <Link
+                              key={child.name}
+                              href={child.href ?? "#"}
+                              className={cn(
+                                "flex items-center rounded-md px-3 py-2 text-xs font-medium transition-colors",
+                                childActive
+                                  ? "bg-sidebar-accent text-sidebar-primary"
+                                  : "text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                              )}
+                            >
+                              {child.name}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
               })}
             </div>
           </div>
