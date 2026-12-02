@@ -25,6 +25,7 @@ begin
 end $$;
 
 alter table public.cm_customers
+  add column if not exists customer_code text unique,
   add column if not exists customer_type text not null default 'Individu' check (customer_type in ('Individu', 'Perusahaan', 'Institusi')),
   add column if not exists country text not null default 'Indonesia',
   add column if not exists rt text not null default '',

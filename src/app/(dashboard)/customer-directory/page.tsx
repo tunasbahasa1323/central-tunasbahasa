@@ -28,6 +28,8 @@ import {
 
 type Customer = {
   id: string;
+  customerCode: string;
+  inputDate: string;
   name: string;
   phone: string;
   email: string;
@@ -57,13 +59,11 @@ function properText(value: FormDataEntryValue | null) {
       (_, separator, character) => `${separator}${character.toUpperCase()}`,
     );
 }
-function shortGroupId(id: string, company: string, number: number) {
+function shortGroupId(id: string, company: string, number: number, inputDate?: string) {
   const words = company.trim().split(/\s+/).filter(Boolean);
-  const initials =
-    words.length > 1
-      ? words.map((word) => word[0]).join("")
-      : words[0]?.slice(0, 2) || "CM";
-  return `${String(number).padStart(3, "0")}-${initials.toUpperCase()}-${id.slice(0, 8).toUpperCase()}`;
+  const initials = words.length > 1 ? words.map((word) => word[0]).join("") : words[0]?.slice(0, 2) || "CM";
+  const datePart = inputDate ? inputDate.replace(/-/g, "").slice(0, 8) : "00000000";
+  return `${String(number).padStart(3, "0")}-${initials.toUpperCase()}-${datePart}`;
 }
 function formatPhoneNumber(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 11);
@@ -569,6 +569,8 @@ export default function CustomerDirectoryPage() {
       setCustomers(
         (data ?? []).map((row) => ({
           id: row.id,
+          customerCode: row.customer_code ?? "",
+          inputDate: row.input_date ?? new Date(row.created_at).toISOString().slice(0, 10),
           name: row.name,
           phone: row.phone,
           email: row.email ?? "",
@@ -642,6 +644,7 @@ export default function CustomerDirectoryPage() {
       source: form.get("lead_source") ?? "",
       first_contact_company: form.get("first_contact_company") ?? "",
       relationships,
+      input_date: form.get("input_date") || new Date().toISOString().slice(0, 10),
     };
     const response = editingCustomer
       ? await supabase.from("cm_customers").update(customerPayload).eq("id", editingCustomer.id)
@@ -874,11 +877,7 @@ export default function CustomerDirectoryPage() {
                         className="whitespace-nowrap px-5 py-4 font-mono text-xs text-muted-foreground"
                         title={c.id}
                       >
-                        {shortGroupId(
-                          c.id,
-                          c.firstContactCompany,
-                          filtered.findIndex((item) => item.id === c.id) + 1,
-                        )}
+                        {c.customerCode || shortGroupId(c.id, c.firstContactCompany, customers.length - customers.findIndex((item) => item.id === c.id), c.inputDate)}
                       </td>
                       <td className="px-5 py-4">
                         <Badge variant="secondary" className="text-[10px]">
@@ -1035,6 +1034,10 @@ export default function CustomerDirectoryPage() {
                 initialValue="TurkiUp"
                 options={["TurkiUp", "Tunas Bahasa", "Alkapreloved"]}
               />
+              <label className="space-y-1.5 text-sm">
+                <span className="font-medium">Tanggal input</span>
+                <input type="date" name="input_date" defaultValue={editingCustomer?.inputDate ?? new Date().toISOString().slice(0, 10)} className={controlClass} />
+              </label>
               <CustomerMultiSelect
                 label="Customer Relationship"
                 name="customer_relationship"
@@ -1075,7 +1078,7 @@ export default function CustomerDirectoryPage() {
               <div>
                 <p className="text-xs text-muted-foreground">ID grup</p>
                 <p className="mt-1 font-mono text-sm font-medium" title={selected.id}>
-                  {shortGroupId(selected.id, selected.firstContactCompany, filtered.findIndex((item) => item.id === selected.id) + 1)}
+                  {selected.customerCode || shortGroupId(selected.id, selected.firstContactCompany, customers.length - customers.findIndex((item) => item.id === selected.id), selected.inputDate)}
                 </p>
               </div>
               <div className="flex items-center gap-1">
