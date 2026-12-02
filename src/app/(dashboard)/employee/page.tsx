@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { COUNTRIES } from "@/lib/countries";
 import {
   CheckCircle2,
   ChevronDown,
@@ -1449,7 +1450,7 @@ function AddressFields({ employee }: { employee?: Employee }) {
   useEffect(() => { const match = cities.find((x) => x.name === cityValue || x.code === cityValue); if (match && !cityCode) setCityCode(match.code); }, [cities, cityValue, cityCode]);
   const cls = "h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50";
   const select = (label: string, name: string, value: string, options: RegionOption[], disabled: boolean, onChange: (value: string) => void) => <label className="space-y-1.5 text-sm"><span className={FIELD_LABEL_CLASS}>{label}</span><SearchableSelect name={name} value={value} disabled={disabled} onChange={onChange} options={options.map((option) => ({ value: option.code, label: option.name }))} /></label>;
-  const countryOptions = ["Indonesia", "Malaysia", "Singapura", "Turki", "Arab Saudi", "Jepang", "Korea Selatan", "Amerika Serikat", "Australia", "Lainnya"].map((value) => ({ value, label: value === "Lainnya" ? "Negara lainnya" : value }));
+  const countryOptions = COUNTRIES;
   return <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2"><label className="space-y-1.5 text-sm"><span className={FIELD_LABEL_CLASS}>Negara</span><SearchableSelect name="negara" value={country || "Indonesia"} onChange={(value) => { setCountry(value); setProvinceCode(""); setCityCode(""); setProvinceValue(""); setCityValue(""); setDistrictValue(""); }} options={countryOptions} /></label>{isIndonesia ? <>{select("Provinsi","provinsi",provinceCode,provinces,false,(v) => { const x=provinces.find((o)=>o.code===v); setProvinceCode(v); setProvinceValue(x?.name??""); setCityCode(""); setCityValue(""); setDistrictValue(""); })}{select("Kabupaten/Kota","kabupaten_kota",cityCode,cities,!provinceCode,(v) => { const x=cities.find((o)=>o.code===v); setCityCode(v); setCityValue(x?.name??""); setDistrictValue(""); })}{select("Kecamatan","kecamatan",districtValue,districts,!cityCode,(v: string) => setDistrictValue(districts.find((o)=>o.code===v)?.name??""))}</> : <><FormField label="Provinsi" name="provinsi" required={false} defaultValue={provinceValue} /><FormField label="Kabupaten/Kota" name="kabupaten_kota" required={false} defaultValue={cityValue} /><FormField label="Kecamatan" name="kecamatan" required={false} defaultValue={districtValue} /></>}<FormField label="Kelurahan/Desa" name="kelurahan_desa" required={false} defaultValue={employee?.village} /><FormField label="RT/RW" name="rt_rw" required={false} defaultValue={employee?.rtRw} /><FormField label="Kode pos" name="kode_pos" required={false} defaultValue={employee?.postalCode} /></div>;
 }
 function FileFields({ employee }: { employee?: Employee }) {

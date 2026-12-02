@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
+import { COUNTRIES } from "@/lib/countries";
 import {
   Select,
   SelectContent,
@@ -375,7 +376,7 @@ function CustomerMultiSelect({
   );
 }
 function CustomerAddressFields({ initialCustomer }: { initialCustomer?: Customer | null }) {
-  const countryOptions = ["Indonesia", "Malaysia", "Singapura", "Turki", "Arab Saudi", "Jepang", "Korea Selatan", "Amerika Serikat", "Australia", "Lainnya"].map((name, index) => ({ code: name, name: index === 9 ? "Negara lainnya" : name }));
+  const countryOptions = COUNTRIES.map(({ value, label }) => ({ code: value, name: label }));
   const [country, setCountry] = useState(() => countryOptions.find((option) => option.code.toLowerCase() === initialCustomer?.country?.toLowerCase() || option.name.toLowerCase() === initialCustomer?.country?.toLowerCase())?.code ?? initialCustomer?.country ?? "Indonesia");
   const [provinceCode, setProvinceCode] = useState(() => provinces.find((option) => option.name.toLowerCase() === initialCustomer?.province?.toLowerCase() || option.code === initialCustomer?.province)?.code ?? initialCustomer?.province ?? "");
   const [cityCode, setCityCode] = useState(initialCustomer?.city ?? "");
