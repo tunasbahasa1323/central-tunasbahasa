@@ -580,67 +580,37 @@ export default function EmployeePage() {
             <div className="min-h-0 flex-1 overflow-y-auto pr-2">
               {employeeAction === "view" ? (
                 <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                  <DetailItem
-                    label="Nama lengkap"
-                    value={selectedEmployee.name}
-                  />
-                  <DetailItem label="ID karyawan" value={selectedEmployee.id} />
-                  <DetailItem label="NIK" value={selectedEmployee.nik} />
-                  <DetailItem label="Email" value={selectedEmployee.email} />
-                  <DetailItem
-                    label="Nomor WhatsApp"
-                    value={selectedEmployee.whatsapp}
-                  />
-                  <DetailItem
-                    label="Nomor telepon"
-                    value={selectedEmployee.phone}
-                  />
-                  <DetailItem
-                    label="Tempat lahir"
-                    value={selectedEmployee.birthPlace}
-                  />
-                  <DetailItem
-                    label="Tanggal lahir"
-                    value={selectedEmployee.birthDate}
-                  />
-                  <DetailItem
-                    label="Jenis kelamin"
-                    value={selectedEmployee.gender}
-                  />
+                  <DetailItem label="Nama lengkap" value={selectedEmployee.name} />
+                  <DetailItem label="Kewarganegaraan" value={selectedEmployee.citizenship} />
+                  <DetailItem label={selectedEmployee.citizenship === "WNA" ? "Nomor paspor" : "NIK"} value={selectedEmployee.citizenship === "WNA" ? selectedEmployee.passportNumber : selectedEmployee.nik} />
+                  <DetailItem label="Jenis kelamin" value={selectedEmployee.gender} />
+                  <DetailItem label="Tempat lahir" value={selectedEmployee.birthPlace} />
+                  <DetailItem label="Tanggal lahir" value={selectedEmployee.birthDate} />
+                  <DetailItem label="Status pernikahan" value={selectedEmployee.maritalStatus} />
+                  <DetailItem label="Agama" value={selectedEmployee.religion} />
+                  <DetailItem label="Email pribadi" value={selectedEmployee.personalEmail} />
+                  <DetailItem label="Email perusahaan" value={selectedEmployee.companyEmail ?? selectedEmployee.email} />
+                  <DetailItem label="Nomor WhatsApp" value={selectedEmployee.whatsapp} />
+                  <DetailItem label="Nomor telepon" value={selectedEmployee.phone} />
+                  <DetailItem label="Alamat lengkap" value={selectedEmployee.address} fullWidth />
+                  <DetailItem label="Negara" value={selectedEmployee.country} />
+                  <DetailItem label="Provinsi" value={selectedEmployee.province} />
+                  <DetailItem label="Kabupaten/Kota" value={selectedEmployee.city} />
+                  <DetailItem label="Kecamatan" value={selectedEmployee.district} />
+                  <DetailItem label="Kelurahan/Desa" value={selectedEmployee.village} />
+                  <DetailItem label="RT/RW" value={selectedEmployee.rtRw} />
+                  <DetailItem label="Kode pos" value={selectedEmployee.postalCode} />
+                  <DetailItem label="Unit operasional" value={selectedEmployee.sectors.join(", ")} />
                   <DetailItem label="Role" value={selectedEmployee.role} />
                   <DetailItem label="Status" value={selectedEmployee.status} />
-                  <DetailItem
-                    label="Tanggal bergabung"
-                    value={selectedEmployee.joinDate}
-                  />
-                  <DetailItem
-                    label="Unit operasional"
-                    value={selectedEmployee.sectors.join(", ")}
-                  />
-                  <DetailItem
-                    label="Alamat"
-                    value={selectedEmployee.address}
-                    fullWidth
-                  />
+                  <DetailItem label="Dokumen" value={selectedEmployee.ktpDocument ? "Tersedia" : "Belum ada"} />
                   <div className="sm:col-span-2 border-t border-border pt-4">
                     <p className="mb-3 font-medium">Data rekening</p>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <DetailItem
-                        label="Nama bank"
-                        value={selectedEmployee.bankName}
-                      />
-                      <DetailItem
-                        label="Nomor rekening"
-                        value={selectedEmployee.accountNumber}
-                      />
-                      <DetailItem
-                        label="Nama pemilik rekening"
-                        value={selectedEmployee.accountHolder}
-                      />
-                      <DetailItem
-                        label="Cabang bank"
-                        value={selectedEmployee.bankBranch}
-                      />
+                      <DetailItem label="Nama bank" value={selectedEmployee.bankName} />
+                      <DetailItem label="Nomor rekening" value={selectedEmployee.accountNumber} />
+                      <DetailItem label="Nama pemilik rekening" value={selectedEmployee.accountHolder} />
+                      <DetailItem label="Cabang bank" value={selectedEmployee.bankBranch} />
                     </div>
                   </div>
                 </div>
@@ -800,32 +770,19 @@ export default function EmployeePage() {
                     name="nama_lengkap"
                     defaultValue={selectedEmployee.name}
                   />
-                  <IdentityFields employee={selectedEmployee} />
+                  <IdentityFields employee={selectedEmployee} basicOnly />
+                  <GenderField defaultValue={selectedEmployee.gender} />
+                  <FormField label="Tempat lahir" name="tempat_lahir" required={false} defaultValue={selectedEmployee.birthPlace} />
+                  <FormField label="Tanggal lahir" name="tanggal_lahir" type="date" required={false} defaultValue={selectedEmployee.birthDate} />
+                  <IdentityFields employee={selectedEmployee} detailsOnly />
+                  <FormField label="Nomor WhatsApp" name="no_wa" required={false} defaultValue={selectedEmployee.whatsapp} />
+                  <FormField label="Nomor telepon" name="no_tlp" required={false} defaultValue={selectedEmployee.phone} />
                   <AddressFields employee={selectedEmployee} />
-                  <FileFields employee={selectedEmployee} />
-                  <FormField label="Nomor identitas (NIK)" name="nik" required={false} defaultValue={selectedEmployee.nik} />
-                  <label className="space-y-1.5 text-sm">
-                    <span className="font-medium text-foreground">Role</span>
-                    <select
-                      name="role"
-                      defaultValue={selectedEmployee.role}
-                      className={FIELD_CONTROL_CLASS}
-                    >
-                      <option>Staff</option>
-                      <option>Manager</option>
-                      <option>Super Admin</option>
-                    </select>
-                  </label>
                   <label className="space-y-1.5 text-sm sm:col-span-2">
-                    <span className="font-medium text-foreground">Alamat</span>
-                    <textarea
-                      name="alamat"
-                      defaultValue={selectedEmployee.address}
-                      rows={3}
-                      className={FIELD_TEXTAREA_CLASS}
-                    />
+                    <span className={FIELD_LABEL_CLASS}>Alamat lengkap</span>
+                    <textarea name="alamat" defaultValue={selectedEmployee.address} rows={3} className={FIELD_TEXTAREA_CLASS} />
                   </label>
-                  <FileFields />`r`n                  <fieldset className="space-y-2 sm:col-span-2">
+                  <fieldset className="space-y-2 sm:col-span-2">
                     <legend className="text-sm font-medium text-foreground">
                       Unit operasional
                     </legend>
@@ -851,6 +808,8 @@ export default function EmployeePage() {
                       )}
                     </div>
                   </fieldset>
+                  <RoleField defaultValue={selectedEmployee.role} options={["Staff", "Manager", "Super Admin"]} />
+                  <FileFields employee={selectedEmployee} />
                   <div className="sm:col-span-2 border-t border-border pt-4">
                     <p className="mb-3 font-medium">Data rekening</p>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -1210,17 +1169,7 @@ export default function EmployeePage() {
                       )}
                     </div>
                   </fieldset>
-                  <label className="space-y-1.5 text-sm">
-                    <span className="font-medium text-foreground">Role</span>
-                    <select
-                      name="role"
-                      required
-                      className={`${FIELD_CONTROL_CLASS} pr-9`}
-                    >
-                      <option>Staff</option>
-                      <option>Manager</option>
-                    </select>
-                  </label>
+                  <RoleField options={["Staff", "Manager"]} />
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1406,8 +1355,24 @@ function StyledSelect({
   );
 }
 
-function GenderField() {
-  const [gender, setGender] = useState("");
+function RoleField({ defaultValue = "", options }: { defaultValue?: string; options: string[] }) {
+  const [role, setRole] = useState(defaultValue);
+
+  return (
+    <label className="space-y-1.5 text-sm">
+      <span className={FIELD_LABEL_CLASS}>Role</span>
+      <StyledSelect
+        name="role"
+        value={role}
+        onChange={setRole}
+        options={options.map((option) => ({ value: option, label: option }))}
+      />
+    </label>
+  );
+}
+
+function GenderField({ defaultValue = "" }: { defaultValue?: string }) {
+  const [gender, setGender] = useState(defaultValue);
 
   return (
     <label className="space-y-1.5 text-sm">
