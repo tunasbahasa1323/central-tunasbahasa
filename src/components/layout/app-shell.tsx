@@ -1,16 +1,35 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+const CENTRAL_SESSION_KEY = "central_management_session";
+
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    const session = window.sessionStorage.getItem(CENTRAL_SESSION_KEY);
+    if (!session) {
+      router.replace("/login");
+      return;
+    }
+    setIsAuthenticated(true);
+    setIsCheckingAuth(false);
+  }, [router]);
+
+  if (isCheckingAuth || !isAuthenticated) {
+    return null;
+  }
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-background">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
@@ -21,11 +22,34 @@ interface HeaderProps {
   onMobileMenuToggle: () => void;
 }
 
+const CENTRAL_SESSION_KEY = "central_management_session";
+
 export function Header({ onMobileMenuToggle }: HeaderProps) {
   const router = useRouter();
+  const [user, setUser] = useState<{ name: string; email: string; role: string } | null>(null);
+
+  useEffect(() => {
+    const storedSession = window.sessionStorage.getItem(CENTRAL_SESSION_KEY);
+    if (!storedSession) return;
+    try {
+      const session = JSON.parse(storedSession) as { name?: string; email?: string; role?: string };
+      setUser({
+        name: session.name || "Pengguna",
+        email: session.email || "-",
+        role: session.role || "staff",
+      });
+    } catch {
+      window.sessionStorage.removeItem(CENTRAL_SESSION_KEY);
+    }
+  }, []);
+
+  const displayName = user?.name || "Memuat...";
+  const displayRole = user?.role === "superadmin" ? "Super Admin" : user?.role || "-";
+  const initials = displayName === "Memuat..." ? ".." : displayName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   function handleLogout() {
     window.sessionStorage.removeItem("central_management_session");
+    document.cookie = "central_management_session=; Path=/; Max-Age=0; SameSite=Lax";
     router.replace("/login");
   }
 
@@ -67,15 +91,15 @@ export function Header({ onMobileMenuToggle }: HeaderProps) {
           >
             <Avatar className="h-8 w-8">
               <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
-                SA
+                {initials}
               </AvatarFallback>
             </Avatar>
             <div className="hidden md:flex flex-col items-start">
               <span className="text-sm font-medium text-foreground">
-                Super Admin
+                {displayName}
               </span>
               <span className="text-xs text-muted-foreground">
-                superadmin
+                {displayRole}
               </span>
             </div>
           </DropdownMenuTrigger>

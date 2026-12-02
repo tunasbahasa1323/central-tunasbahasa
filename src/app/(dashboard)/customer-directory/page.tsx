@@ -689,10 +689,6 @@ export default function CustomerDirectoryPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Customer Directory
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Satu direktori untuk melihat customer dari seluruh anak perusahaan
-            dan hubungan bisnisnya.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="gap-1.5 rounded-full px-3 py-1.5">
